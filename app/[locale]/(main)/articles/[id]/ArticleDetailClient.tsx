@@ -27,6 +27,25 @@ export interface ArticleData {
 
 
 
+function OrientedImage({ src, alt }: { src: string; alt: string }) {
+  const [portrait, setPortrait] = useState(false);
+  return (
+    <div
+      className="relative mx-auto overflow-hidden rounded-(--radius) bg-(--surface-2) shadow-[0_14px_34px_-22px_rgba(20,30,20,0.35)]"
+      style={{ width: portrait ? "min(100%, 520px)" : "100%" }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={(e) => setPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)}
+        style={{ display: "block", width: "100%", height: "auto" }}
+      />
+    </div>
+  );
+}
+
+
 export default function ArticleDetailClient({ article }: { article: ArticleData | null }) {
   const { state } = useAppContext();
   const { language: lang } = state;
@@ -131,16 +150,7 @@ export default function ArticleDetailClient({ article }: { article: ArticleData 
                 case "image":
                   return (
                     <figure className="my-[30px]" key={i}>
-                      <div className="relative w-full aspect-[16/9] rounded-(--radius) overflow-hidden bg-(--surface-2) shadow-[0_14px_34px_-22px_rgba(20,30,20,0.35)]">
-                        <Image
-                          src={block.url}
-                          alt={block.caption || title}
-                          fill
-                          sizes="(max-width: 860px) 100vw, 860px"
-                          style={{ objectFit: "cover" }}
-                          unoptimized
-                        />
-                      </div>
+                      <OrientedImage src={block.url} alt={block.caption || title} />
                       {block.caption && (
                         <figcaption className="mt-[10px] text-[0.85rem] text-(--ink-muted) text-center">{block.caption}</figcaption>
                       )}
@@ -155,15 +165,8 @@ export default function ArticleDetailClient({ article }: { article: ArticleData 
         ) : (
           <>
             {cover && (
-              <div className="relative w-full aspect-[16/9] rounded-(--radius) overflow-hidden bg-(--surface-2) mb-[34px] shadow-[0_14px_34px_-22px_rgba(20,30,20,0.35)]">
-                <Image
-                  src={cover.url}
-                  alt={title}
-                  fill
-                  sizes="(max-width: 860px) 100vw, 860px"
-                  style={{ objectFit: "cover" }}
-                  unoptimized
-                />
+              <div className="mb-[34px]">
+                <OrientedImage src={cover.url} alt={title} />
               </div>
             )}
 
