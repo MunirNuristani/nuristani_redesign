@@ -3,7 +3,7 @@
   --surface: #ffffff;
   --surface-2: #e3e8dd;
   --ink: #1a221d;
-  --ink-muted: #5b6a5f;
+  --ink-muted: #526157;
   --accent: #2e6f5c;
   --accent-soft: #e4ede8;
   --accent-2: #a63a2c;
@@ -61,9 +61,9 @@
 .new-theme .eyebrow { font-family: var(--font-latin), var(--font-arabic); font-weight: 600; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
 .new-theme .section-head h2 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem); font-weight: 600; margin: 0; }
 .new-theme .section-head .desc { color: var(--ink-muted); font-size: 1rem; max-width: 46ch; margin: 8px 0 0; line-height: 1.6; }
-/* Short and subtle: content should never look washed out while you read it. */
-.new-theme .reveal { opacity: 0.6; transform: translateY(8px); transition: opacity 0.2s ease-out, transform 0.2s ease-out; }
-.new-theme .reveal.is-visible { opacity: 1; transform: translateY(0); }
+/* Transform only: any opacity < 1 here lowers text contrast (Lighthouse fails it). */
+.new-theme .reveal { transform: translateY(8px); transition: transform 0.25s ease-out; }
+.new-theme .reveal.is-visible { transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) { .new-theme .reveal { opacity: 1; transform: none; transition: none; } }
 
 /* ---------------- hero ---------------- */

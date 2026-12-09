@@ -111,7 +111,7 @@ export default function BooksListClient({ books }: { books: Book[] }) {
               >
                 <div className="relative w-full aspect-[3/4] rounded-md overflow-hidden bg-(--surface-2) mb-3">
                   {b.coverUrl ? (
-                    <Image src={b.coverUrl} alt="" fill sizes="(max-width: 640px) 50vw, 260px" unoptimized style={{ objectFit: "cover" }} />
+                    <Image src={b.coverUrl} alt="" fill sizes="(max-width: 640px) 50vw, 260px" style={{ objectFit: "cover" }} />
                   ) : (
                     <div className="absolute inset-0 grid place-items-center p-4 text-center text-white font-semibold bg-[linear-gradient(160deg,var(--accent),#1f3a2b)]" dir="auto">
                       {b.title.trim()}

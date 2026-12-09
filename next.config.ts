@@ -73,6 +73,17 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Images in /public (hero photo, logos, share image) had no cache lifetime, so every
+      // repeat visit re-downloaded them. One week, then refresh quietly in the background.
+      {
+        source: '/:file(.+\\.(?:png|jpg|jpeg|webp|avif|svg|ico))',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
+      },
       // Cache images
       {
         source: '/_next/image(.*)',

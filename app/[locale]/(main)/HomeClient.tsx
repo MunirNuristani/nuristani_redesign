@@ -247,18 +247,23 @@ export default function HomeClient({
                 <span dir="rtl" className="text-(--ink) font-semibold">{hw.prs}</span>
               </div>
             </div>
-            <div className="flex justify-center gap-1.75 mt-4.5">
+            <div className="flex justify-center mt-1">
               {heroWords.map((_, i) => (
                 <button
                   key={i}
                   type="button"
                   aria-current={i === heroIdx ? "true" : undefined}
-                  className={`relative h-1.75 border-0 transition-[background-color,width] duration-200 before:absolute before:-inset-3 before:content-[''] ${
-                    i === heroIdx ? "w-4.5 rounded-sm bg-(--accent)" : "w-1.75 rounded-full bg-(--line)"
-                  }`}
+                  className="w-11 h-11 flex items-center justify-center border-0 bg-transparent p-0 cursor-pointer"
                   aria-label={`${phrases.wordLabel[lang]} ${i + 1}`}
                   onClick={() => setHeroIdx(i)}
-                />
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block h-1.75 transition-[background-color,width] duration-200 ${
+                      i === heroIdx ? "w-4.5 rounded-sm bg-(--accent)" : "w-1.75 rounded-full bg-(--line)"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </div>
