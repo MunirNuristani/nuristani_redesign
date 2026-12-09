@@ -1,0 +1,34 @@
+# Mirza Taza Gul Khan Cultural Foundation (nuristani.info)
+
+> A non-profit digital library for the Nuristani language and culture of Nuristan, Afghanistan. It hosts a Dari to Nuristani dictionary, a Nuristani to Pashto/Dari dictionary, the Kalasha Ala alphabet, articles, books, historic photographs and a keyboard for typing Kalasha Ala. The site is available in English, Dari, Pashto and Nuristani (Kalasha Ala).
+
+Every page exists in four language versions under /en, /prs (Dari), /ps (Pashto) and /nr (Nuristani). The links below use the English version; replace /en with another prefix for the others. The word entries, articles and books themselves are in their original languages.
+
+## Dictionary
+
+- [Dictionary search](https://nuristani.info/en/dictionary): search Dari to Nuristani and Nuristani to Pashto/Dari, with pronunciation and meanings
+- [Word pages sitemap](https://nuristani.info/sitemap-words.xml): one page per dictionary word, at /{locale}/dictionary/dari/{word} and /{locale}/dictionary/nuristani/{word}
+- [Alphabet](https://nuristani.info/en/alphabet): the Kalasha Ala letters with audio and example words
+
+## Library
+
+- [Articles](https://nuristani.info/en/articles): essays and research on Nuristani history, language and culture
+- [Books](https://nuristani.info/en/books): digital library of books and publications, many as PDFs
+- [Historical figures](https://nuristani.info/en/historical-figures): notable people of Nuristan
+- [Historic images](https://nuristani.info/en/historic_images): historical photographs of Nuristan
+- [Landscape images](https://nuristani.info/en/landscape_images): photographs of the landscape of Nuristan
+
+## Tools
+
+- [Kalasha Ala keyboard](https://nuristani.info/en/technology): keyboard for Windows and Android for typing Nuristani
+- [Keyboard privacy policy](https://nuristani.info/en/technology/privacy)
+- [Afghan solar calendar](https://nuristani.info/en/calendar): Shamsi calendar with Gregorian dates and Nuristani month names
+
+## About
+
+- [About the Foundation](https://nuristani.info/en/about)
+- [Contact](https://nuristani.info/en/contact)
+
+## Optional
+
+- [Sitemap](https://nuristani.info/sitemap.xml): all pages and articles with language alternates
