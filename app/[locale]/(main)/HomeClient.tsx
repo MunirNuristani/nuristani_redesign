@@ -22,7 +22,22 @@ export interface Book {
   id: string;
   title: string;
   author: string;
+  coverUrl?: string | null;
+  linkUrl?: string | null;
 }
+
+export interface FigurePreview {
+  id: string;
+  imageUrl: string;
+  caption: Partial<Record<"en" | "prs" | "ps" | "nr", string>>;
+}
+
+const LANG_LABEL_KEY: Record<string, "english" | "farsi" | "pashto" | "nuristani"> = {
+  en: "english",
+  prs: "farsi",
+  ps: "pashto",
+  nr: "nuristani",
+};
 
 interface Stats {
   dariNuristani: number;
@@ -44,25 +59,31 @@ const FEATURED_WORDS = [
   { w: "ښچۉݩ", t: "ṣ̌čṹ", en: "send", prs: "ارسال" },
 ];
 
-const ERAS = [
-  { labelKey: "eraPre1800", descKey: "eraDescPre1800", key: "pre1800" },
-  { labelKey: "era1800to1900", descKey: "eraDesc1800to1900", key: "e1800" },
-  { labelKey: "era1900to1960", descKey: "eraDesc1900to1960", key: "e1900" },
-  { labelKey: "era1960to2000", descKey: "eraDesc1960to2000", key: "e1960" },
-  { labelKey: "era2000Present", descKey: "eraDesc2000Present", key: "e2000" },
-] as const;
-
 const PRS_MONTHS = ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"];
 const NR_MONTHS = ["وېشنله ماس", "بي دوت ماس", "یاݩـگر ماس", "لاو کڙ پرېلي ماس", "لاوپوک ماس", "لاو لېتر ماس", "اتاو ماس", "پوټ شاݩ ماس", "سرپوچ ماس", "اۉرڼا ماس", "دې سؤچ ماس", "اؤشتؤم دؤم ماس"];
 const PRS_DAYS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
 
-export default function HomeClient({ articles, books }: { articles: Article[]; books: Book[]; stats: Stats }) {
+export default function HomeClient({
+  articles,
+  books,
+  figures,
+  stats,
+}: {
+  articles: Article[];
+  books: Book[];
+  figures: FigurePreview[];
+  stats: Stats;
+}) {
   const { state } = useAppContext();
   const { language: lang } = state;
   const params = useParams();
   const locale = params.locale as Locale;
   const base = `/${locale}`;
   const isRTL = lang !== "en";
+  // Arrows that point "forward" / "back" in reading direction.
+  const fwd = isRTL ? "←" : "→";
+  const back = isRTL ? "→" : "←";
+  const fmt = (n: number) => n.toLocaleString(lang === "en" ? "en-US" : "fa-AF");
 
   /* hero specimen carousel */
   const [heroIdx, setHeroIdx] = useState(0);
@@ -79,9 +100,6 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
 
   /* word grid open/close */
   const [openWord, setOpenWord] = useState<string | null>(null);
-
-  /* eras */
-  const [activeEra, setActiveEra] = useState<(typeof ERAS)[number]["key"]>(ERAS[0].key);
 
   /* article carousel scroll */
   const trackRef = useRef<HTMLDivElement>(null);
@@ -183,11 +201,11 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
             </p>
             <Link
               className="group inline-flex items-center gap-2.5 bg-white text-(--accent) font-semibold rounded-[9px] px-7 py-3.5 text-[0.95rem] no-underline shadow-[0_10px_26px_-12px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:bg-white/90"
-              href={`${base}/dictionary`}
+              href={`${base}/about`}
             >
               {phrases.learnMore[lang]}
-              <span className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
-                {isRTL ? "←" : "→"}
+              <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+                {fwd}
               </span>
             </Link>
           </div>
@@ -198,15 +216,24 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
         <div className="hero-bg" />
         <div className="wrap relative grid grid-cols-[1.15fr_0.85fr] max-[860px]:grid-cols-1 gap-13.5 items-center pt-16 max-[860px]:pt-8.5 px-0 pb-22.5">
           <div className="relative">
-            <h1 className="text-[clamp(2.3rem,1.6rem+3.2vw,3.5rem)] font-semibold leading-tight mb-5">
+            <h2 className="text-[clamp(2.1rem,1.6rem+2.6vw,3.2rem)] font-semibold leading-tight mb-5">
               {phrases.livingDictionaryOf[lang]} <span className="text-(--accent)">{phrases.kalashaAla[lang]}</span>
-            </h1>
-            <p className="text-base leading-[1.9] text-(--ink-muted) max-w-[48ch] mb-7.5 ms-auto max-[860px]:ms-0">
-              {phrases.statementTitle[lang]}
-            </p>
-            <div className="cta-row">
+            </h2>
+            <dl className="flex flex-wrap gap-x-8 gap-y-3 mb-7.5 m-0">
+              <div>
+                <dt className="sr-only">{phrases.statDariNuristaniWords[lang]}</dt>
+                <dd className="m-0 text-[1.6rem] font-semibold text-(--accent)">{fmt(stats.dariNuristani)}</dd>
+                <dd className="m-0 text-[0.95rem] text-(--ink-muted)" aria-hidden="true">{phrases.statDariNuristaniWords[lang]}</dd>
+              </div>
+              <div>
+                <dt className="sr-only">{phrases.statNuristaniPashtoDariWords[lang]}</dt>
+                <dd className="m-0 text-[1.6rem] font-semibold text-(--accent)">{fmt(stats.nuristaniPashtoDari)}</dd>
+                <dd className="m-0 text-[0.95rem] text-(--ink-muted)" aria-hidden="true">{phrases.statNuristaniPashtoDariWords[lang]}</dd>
+              </div>
+            </dl>
+            <div className="flex">
               <Link className="cta solid" href={`${base}/dictionary`}>
-                {phrases.search[lang]} ←
+                {phrases.searchDictionary[lang]} <span aria-hidden="true">{fwd}</span>
               </Link>
             </div>
           </div>
@@ -215,24 +242,20 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
             <div className="min-h-42">
               <div className="font-semibold text-[2.9rem] text-center my-1 transition-opacity duration-250 ease-in-out">{hw.w}</div>
               <div dir="ltr" className="mono text-[1.05rem] text-(--accent) text-center mb-4">[{hw.t}]</div>
-              <div className="flex justify-between border-t border-dashed border-(--line) pt-2.75 text-[0.85rem]">
-                <span className="text-(--ink) font-semibold">{hw.en}</span>
-                <span className="text-(--ink) font-semibold">{hw.prs}</span>
-              </div>
-              <div className="flex justify-between pt-1.5 text-[0.85rem]">
-
-
+              <div className="flex justify-between border-t border-dashed border-(--line) pt-2.75 text-[1rem]">
+                <span dir="ltr" className="text-(--ink) font-semibold">{hw.en}</span>
+                <span dir="rtl" className="text-(--ink) font-semibold">{hw.prs}</span>
               </div>
             </div>
             <div className="flex justify-center gap-1.75 mt-4.5">
               {heroWords.map((_, i) => (
                 <button
                   key={i}
-                  className={
-                    i === heroIdx
-                      ? "h-1.75 w-4.5 rounded-sm border-0 bg-(--accent) transition-[background-color,width] duration-200"
-                      : "h-1.75 w-1.75 rounded-full border-0 bg-(--line) transition-[background-color,width] duration-200"
-                  }
+                  type="button"
+                  aria-current={i === heroIdx ? "true" : undefined}
+                  className={`relative h-1.75 border-0 transition-[background-color,width] duration-200 before:absolute before:-inset-3 before:content-[''] ${
+                    i === heroIdx ? "w-4.5 rounded-sm bg-(--accent)" : "w-1.75 rounded-full bg-(--line)"
+                  }`}
                   aria-label={`${phrases.wordLabel[lang]} ${i + 1}`}
                   onClick={() => setHeroIdx(i)}
                 />
@@ -257,21 +280,21 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
               href={`${base}/technology`}
             >
               <h3 className="m-0 mb-1.5 text-[1.1rem]">{phrases.keyboards[lang]}</h3>
-              <p className="text-(--ink-muted) text-[0.85rem] m-0 mb-5">{phrases.downloadKeyboardText[lang]}</p>
+              <p className="text-(--ink-muted) text-[0.95rem] m-0 mb-5">{phrases.downloadKeyboardText[lang]}</p>
               <div className="flex gap-2.5 flex-wrap">
-                <span className="flex items-center gap-2 text-[0.82rem] px-3.5 py-2 rounded-full border border-(--line) bg-(--ground)">
+                <span className="flex items-center gap-2 text-[0.9rem] px-3.5 py-2 rounded-full border border-(--line) bg-(--ground)">
                   <span className="w-1.5 h-1.5 rounded-full bg-(--accent)" />
                   {phrases.windows[lang]}
                 </span>
-                <span className="flex items-center gap-2 text-[0.82rem] px-3.5 py-2 rounded-full border border-(--line) bg-(--ground)">
+                <span className="flex items-center gap-2 text-[0.9rem] px-3.5 py-2 rounded-full border border-(--line) bg-(--ground)">
                   <span className="w-1.5 h-1.5 rounded-full bg-(--accent)" />
                   {phrases.android[lang]}
                 </span>
-                <span className="flex items-center gap-2 text-[0.82rem] px-3.5 py-2 rounded-full border border-(--line) bg-(--ground) text-(--ink-muted)">
+                <span className="flex items-center gap-2 text-[0.9rem] px-3.5 py-2 rounded-full border border-(--line) bg-(--ground) text-(--ink-muted)">
                   <span className="w-1.5 h-1.5 rounded-full bg-(--ink-muted)" />
                   {phrases.macos[lang]}
                 </span>
-                <span className="flex items-center gap-2 text-[0.82rem] px-3.5 py-2 rounded-full border border-(--line) bg-(--ground) text-(--ink-muted)">
+                <span className="flex items-center gap-2 text-[0.9rem] px-3.5 py-2 rounded-full border border-(--line) bg-(--ground) text-(--ink-muted)">
                   <span className="w-1.5 h-1.5 rounded-full bg-(--ink-muted)" />
                   {phrases.ios[lang]}
                 </span>
@@ -283,12 +306,13 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
             >
               <div className="bg-(--ground) border border-(--line) rounded-[10px] px-5.5 py-4.5 text-center min-w-30">
                 <div className="mono text-[2.75rem] font-medium text-(--accent) leading-none">{calendar?.day ?? "--"}</div>
-                <div className="text-[0.8rem] mt-1.5">{calendar?.month ?? "--"}</div>
+                <div className="text-[0.95rem] mt-1.5">{calendar?.month ?? "--"}</div>
               </div>
               <div>
+                <p className="text-[0.9rem] text-(--ink-muted) m-0 mb-1.5">{phrases.todayInCalendar[lang]}</p>
                 <p className="font-semibold m-0 mb-1">{calendar?.weekday ?? "—"}</p>
-                <p dir="ltr" className="mono text-base text-(--ink-muted) text-end">{calendar?.greg ?? "—"}</p>
-                <p className="text-[0.78rem] text-(--accent) mt-1.5">
+                <p dir="ltr" className="text-[0.95rem] text-(--ink-muted) m-0 text-start">{calendar?.greg ?? "—"}</p>
+                <p className="text-[0.9rem] text-(--accent) mt-1.5 mb-0">
                   {calendar ? `${calendar.nr} ${phrases.nuristaniMonthNameSuffix[lang]}` : "—"}
                 </p>
               </div>
@@ -308,9 +332,11 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
           </div>
           <div className="grid grid-cols-4 max-[860px]:grid-cols-2 gap-3.5 reveal">
             {FEATURED_WORDS.map((item) => (
-              <div
+              <button
+                type="button"
                 key={item.w}
-                className={`relative bg-(--surface) border rounded-(--radius) px-4 py-5 text-center cursor-pointer transition-[transform,box-shadow,border-color] duration-180 ease-in-out hover:-translate-y-0.75 hover:border-(--accent) hover:shadow-[0_16px_30px_-20px_rgba(20,30,20,0.35)] ${
+                aria-expanded={openWord === item.w}
+                className={`relative w-full bg-(--surface) border rounded-(--radius) px-4 py-5 text-center cursor-pointer transition-[transform,box-shadow,border-color] duration-180 ease-in-out hover:-translate-y-0.75 hover:border-(--accent) hover:shadow-[0_16px_30px_-20px_rgba(20,30,20,0.35)] ${
                   openWord === item.w
                     ? "-translate-y-0.75 border-(--accent) shadow-[0_16px_30px_-20px_rgba(20,30,20,0.35)]"
                     : "border-(--line)"
@@ -318,7 +344,7 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
                 onClick={() => setOpenWord(openWord === item.w ? null : item.w)}
               >
                 <div className="text-[1.5rem] font-semibold mb-1.5">{item.w}</div>
-                <div className="text-[0.78rem] text-(--ink-muted)">{item.en}</div>
+                <div className="text-[0.95rem] text-(--ink-muted)">{lang === "en" ? item.en : item.prs}</div>
                 <div
                   dir="ltr"
                   className={`mono overflow-hidden transition-[max-height,margin-top] duration-220 ease-in-out text-base text-(--accent) ${
@@ -327,7 +353,7 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
                 >
                   [{item.t}]
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -340,29 +366,34 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
       
               <h2>{phrases.recentWritings[lang]}</h2>
             </div>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
+              <Link href={`${base}/articles`} className="me-2 text-[0.95rem] font-semibold text-(--accent) no-underline hover:underline">
+                {phrases.seeAllArticles[lang]}
+              </Link>
               <button
-                className="w-8.5 h-8.5 rounded-full border border-(--line) bg-(--ground) flex items-center justify-center transition-colors duration-150 hover:border-(--accent) hover:text-(--accent)"
+                className="w-11 h-11 rounded-full border border-(--line) bg-(--ground) flex items-center justify-center transition-colors duration-150 hover:border-(--accent) hover:text-(--accent)"
                 aria-label={phrases.carouselPrev[lang]}
                 onClick={() => scrollTrack(-1)}
               >
-                →
+                <span aria-hidden="true">{back}</span>
               </button>
               <button
-                className="w-8.5 h-8.5 rounded-full border border-(--line) bg-(--ground) flex items-center justify-center transition-colors duration-150 hover:border-(--accent) hover:text-(--accent)"
+                className="w-11 h-11 rounded-full border border-(--line) bg-(--ground) flex items-center justify-center transition-colors duration-150 hover:border-(--accent) hover:text-(--accent)"
                 aria-label={phrases.carouselNext[lang]}
                 onClick={() => scrollTrack(1)}
               >
-                ←
+                <span aria-hidden="true">{fwd}</span>
               </button>
             </div>
           </div>
           <div className="flex gap-4 overflow-x-auto [scroll-snap-type:x_proximity] pb-1.5 [scrollbar-width:thin] reveal" ref={trackRef}>
             {articles.map((a) => (
               <Link className="article-card snap-start flex-none basis-70" href={`${base}/articles/${a.id}`} key={a.id}>
-                <span className="lang-pill mono">{a.language.toUpperCase()}</span>
-                <h4>{lang === "en" && a.nameEn ? a.nameEn : a.name}</h4>
-                <span className="by">{lang === "en" && a.authorEn ? a.authorEn : a.author}</span>
+                <h3 className="text-[1.05rem] font-semibold m-0 leading-normal">{lang === "en" && a.nameEn ? a.nameEn : a.name}</h3>
+                <div className="article-card-meta">
+                  <span className="by">{lang === "en" && a.authorEn ? a.authorEn : a.author}</span>
+                  <span className="lang-pill">{phrases[LANG_LABEL_KEY[a.language] || "farsi"][lang]}</span>
+                </div>
               </Link>
             ))}
           </div>
@@ -376,25 +407,54 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
               <p className="eyebrow">{phrases.digitalLibrary[lang]}</p>
               <h2>{phrases.booksShelfHeading[lang]}</h2>
             </div>
-            <p className="desc">{phrases.booksShelfDesc[lang]}</p>
+            <div>
+              <p className="desc">{phrases.booksShelfDesc[lang]}</p>
+              <Link href={`${base}/books`} className="inline-block mt-2 text-[0.95rem] font-semibold text-(--accent) no-underline hover:underline">
+                {phrases.seeAllBooks[lang]}
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-4 max-[860px]:grid-cols-2 gap-3.5 reveal">
             {books.map((b, i) => {
               const rem = i % 3;
               const gradient =
                 rem === 1
-                  ? "bg-[linear-gradient(155deg,var(--accent-2)_0%,color-mix(in_srgb,var(--accent-2)_74%,black)_100%)]"
+                  ? "bg-[linear-gradient(155deg,color-mix(in_srgb,var(--accent-2)_62%,var(--ink)_38%)_0%,color-mix(in_srgb,var(--accent-2)_40%,black_60%)_100%)]"
                   : rem === 2
-                    ? "bg-[linear-gradient(155deg,#3b4a3f_0%,#212b24_100%)]"
+                    ? "bg-[linear-gradient(155deg,color-mix(in_srgb,var(--ink)_82%,var(--accent)_18%)_0%,var(--ink)_100%)]"
                     : "bg-[linear-gradient(155deg,var(--accent)_0%,color-mix(in_srgb,var(--accent)_74%,black)_100%)]";
-              return (
-                <Link
-                  className={`${gradient} text-[#f2f6f3] rounded-md px-4 py-5.5 min-h-47.5 flex flex-col justify-between shadow-[0_14px_26px_-18px_rgba(20,30,20,0.4)] transition-transform duration-180 ease-in-out hover:-translate-y-1 no-underline`}
-                  href={`${base}/books`}
+              const title = b.title.trim();
+              const cardClass =
+                "group flex flex-col gap-2.5 no-underline text-inherit transition-transform duration-180 ease-in-out hover:-translate-y-1";
+              const inner = (
+                <>
+                  {b.coverUrl ? (
+                    <div className="relative aspect-[3/4] rounded-md overflow-hidden border border-(--line) bg-(--surface-2) shadow-[0_14px_26px_-18px_rgba(20,30,20,0.4)]">
+                      <Image src={b.coverUrl} alt="" fill sizes="(max-width: 860px) 50vw, 260px" style={{ objectFit: "cover" }} />
+                    </div>
+                  ) : (
+                    <div className={`${gradient} aspect-[3/4] rounded-md p-4 flex items-end text-white text-[1.05rem] font-semibold leading-normal shadow-[0_14px_26px_-18px_rgba(20,30,20,0.4)]`}>
+                      {title}
+                    </div>
+                  )}
+                  <span dir="rtl" className="text-[1rem] font-semibold leading-normal text-(--ink) group-hover:text-(--accent)">{title}</span>
+                  <span dir="rtl" className="text-[0.9rem] text-(--ink-muted)">{b.author}</span>
+                </>
+              );
+              return b.linkUrl ? (
+                <a
+                  className={cardClass}
+                  href={b.linkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={phrases.opensPdf[lang]}
                   key={b.id}
                 >
-                  <span className="text-[0.95rem] font-semibold leading-normal">{b.title.trim()}</span>
-                  <span className="text-[0.72rem] opacity-85">{b.author}</span>
+                  {inner}
+                </a>
+              ) : (
+                <Link className={cardClass} href={`${base}/books`} key={b.id}>
+                  {inner}
                 </Link>
               );
             })}
@@ -402,39 +462,37 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
         </div>
       </section>
 
-      <section className="bg-(--surface-2) py-21">
-        <div className="wrap">
-          <div className="section-head reveal">
-            <div>
-              <p className="eyebrow">{phrases.historicalFiguresTitle[lang]}</p>
-              <h2>{phrases.browseByEra[lang]}</h2>
+      {figures.length > 0 && (
+        <section className="bg-(--surface-2) py-21">
+          <div className="wrap">
+            <div className="section-head reveal">
+              <div>
+                <p className="eyebrow">{phrases.historicalFiguresTitle[lang]}</p>
+                <h2>{phrases.browseByEra[lang]}</h2>
+                <p className="desc">{phrases.erasSectionDesc[lang]}</p>
+              </div>
+              <Link href={`${base}/historical-figures`} className="cta solid">
+                {phrases.seeAllFigures[lang]} <span aria-hidden="true">{fwd}</span>
+              </Link>
             </div>
-            <p className="desc">{phrases.erasSectionDesc[lang]}</p>
+            <ul className="grid grid-cols-4 max-[860px]:grid-cols-2 gap-3.5 list-none p-0 m-0 reveal">
+              {figures.slice(0, 8).map((f) => {
+                const name = f.caption[lang] || f.caption.en || f.caption.prs || "";
+                return (
+                  <li key={f.id}>
+                    <Link href={`${base}/historical-figures`} className="block no-underline text-inherit group">
+                      <div className="relative aspect-[3/4] rounded-(--radius) overflow-hidden border border-(--line) bg-(--surface)">
+                        <Image src={f.imageUrl} alt="" fill sizes="(max-width: 860px) 50vw, 260px" style={{ objectFit: "cover" }} />
+                      </div>
+                      <p className="mt-2 mb-0 text-[0.95rem] leading-snug text-(--ink) group-hover:text-(--accent)">{name}</p>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <div className="flex gap-2 flex-wrap justify-end mb-7.5 reveal">
-            {ERAS.map((e) => (
-              <button
-                key={e.key}
-                className={`mono text-base px-4 py-2.25 rounded-full border transition-all duration-150 ease-in-out ${activeEra === e.key
-                    ? "bg-(--accent) border-(--accent) text-white"
-                    : "border-(--line) bg-(--surface) hover:border-(--accent)"
-                  }`}
-                onClick={() => setActiveEra(e.key)}
-              >
-                {phrases[e.labelKey][lang]}
-              </button>
-            ))}
-          </div>
-          <div className="bg-(--surface) border border-(--line) rounded-(--radius) p-10 text-center reveal">
-            <div className="mono text-[2.9rem] text-(--accent) font-medium">
-              {phrases[ERAS.find((e) => e.key === activeEra)!.labelKey][lang]}
-            </div>
-            <p className="text-(--ink-muted) text-[0.9rem] max-w-[50ch] mt-3 mx-auto leading-[1.7]">
-              {phrases[ERAS.find((e) => e.key === activeEra)!.descKey][lang]}
-            </p>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
    
 
@@ -446,7 +504,7 @@ export default function HomeClient({ articles, books }: { articles: Article[]; b
           <div className="cta-row justify-center!">
 
             <Link className="cta solid" href={`${base}/contact`}>
-              {phrases.contactUs[lang]} ←
+              {phrases.contactUs[lang]} <span aria-hidden="true">{fwd}</span>
             </Link>
           </div>
         </div>

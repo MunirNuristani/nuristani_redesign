@@ -35,6 +35,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith('/admin') ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
+    pathname === '/sitemap-words.xml' ||
     pathname === '/manifest.webmanifest' ||
     HAS_FILE_EXTENSION.test(pathname)
   ) {

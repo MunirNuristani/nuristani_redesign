@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/admin/'],
       },
     ],
-    sitemap: 'https://nuristani.info/sitemap.xml',
+    sitemap: ['https://nuristani.info/sitemap.xml', 'https://nuristani.info/sitemap-words.xml'],
   };
 }

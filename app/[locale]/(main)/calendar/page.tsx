@@ -52,6 +52,7 @@ export default function NewCalendarPage() {
   const { calendarTitle, shamsiMonths, shamsiDaysFull, today: todayLabel, gregorianDate } = phrases;
 
   const monthNames: string[] = shamsiMonths[lang] as string[];
+  const nrMonthNames: string[] = shamsiMonths.nr as string[];
   const allDays: string[] = shamsiDaysFull[lang] as string[];
   const dayNames = [6, 0, 1, 2, 3, 4, 5].map((i) => allDays[i]);
 
@@ -102,13 +103,14 @@ export default function NewCalendarPage() {
         <div className="hero-bg" />
         <div className="wrap">
 
-          <h1> {calendarTitle[lang]}</h1>
+          <h1>{calendarTitle[lang]}</h1>
         </div>
       </section>
       <div className="dict-results" style={{ maxWidth: 640 }}>
         {todayJalali && (jy !== todayJalali.jy || jm !== todayJalali.jm) && (
           <button
-            className="block w-full text-center text-[0.85rem] text-(--accent) mb-[14px] p-2 bg-(--accent-soft) border-0 rounded-lg cursor-pointer underline underline-offset-[3px] transition-colors duration-150 ease-in-out hover:bg-(--surface-2)"
+            type="button"
+            className="block w-full text-center text-[1rem] text-(--accent) mb-[14px] p-3 bg-(--accent-soft) border-0 rounded-lg cursor-pointer underline underline-offset-[3px] transition-colors duration-150 ease-in-out hover:bg-(--surface-2)"
             onClick={goToToday}
           >
             {todayLabel[lang]}:{" "}
@@ -126,25 +128,32 @@ export default function NewCalendarPage() {
         <div className="bg-(--surface) border border-(--line) rounded-(--radius) p-[26px] max-[860px]:p-4">
           <div className="flex items-center justify-between gap-[14px] mb-[18px]">
             <button
-              className="w-[38px] h-[38px] flex-none rounded-full border border-(--line) bg-(--surface-2) text-(--ink) text-[1.3rem] leading-none hover:border-(--accent) hover:text-(--accent)"
+              type="button"
+              className="w-11 h-11 flex-none rounded-full border border-(--line) bg-(--surface-2) text-(--ink) text-[1.4rem] leading-none hover:border-(--accent) hover:text-(--accent) rtl:scale-x-[-1]"
               onClick={handlePrev}
-              aria-label="Previous month"
+              aria-label={String(phrases.prevMonth[lang])}
             >
               ‹
             </button>
-            <div className="text-center">
-              <div className="flex flex-row items-center gap-2">
+            <div className="text-center" aria-live="polite">
+              <div className="flex flex-row items-center justify-center gap-2">
                 <p className="text-[1.3rem] font-semibold m-0 max-[860px]:text-[1.1rem]">{monthNames[jm - 1]}</p>
                 <p className="text-[1.3rem] font-semibold m-0 max-[860px]:text-[1.1rem]"> {isRTL ? toFarsiDigits(jy) : jy}</p>
               </div>
-              <p className="mono text-[0.78rem] text-(--ink-muted) mt-[2px]">
-                {gregorianDate[lang]}: {gregStart} – {gregEnd}
+              {lang !== "nr" && (
+                <p className="text-[0.95rem] text-(--ink-muted) mt-1 mb-0" lang="nr" dir="rtl">
+                  {nrMonthNames[jm - 1]}
+                </p>
+              )}
+              <p className="text-[0.9rem] text-(--ink-muted) mt-[2px] mb-0">
+                {gregorianDate[lang]}: <span dir="ltr">{gregStart} – {gregEnd}</span>
               </p>
             </div>
             <button
-              className="w-[38px] h-[38px] flex-none rounded-full border border-(--line) bg-(--surface-2) text-(--ink) text-[1.3rem] leading-none hover:border-(--accent) hover:text-(--accent)"
+              type="button"
+              className="w-11 h-11 flex-none rounded-full border border-(--line) bg-(--surface-2) text-(--ink) text-[1.4rem] leading-none hover:border-(--accent) hover:text-(--accent) rtl:scale-x-[-1]"
               onClick={handleNext}
-              aria-label="Next month"
+              aria-label={String(phrases.nextMonth[lang])}
             >
               ›
             </button>
@@ -154,11 +163,12 @@ export default function NewCalendarPage() {
             {dayNames.map((d, i) => (
               <div
                 key={i}
-                className={`text-center mono text-[0.9rem] uppercase tracking-[0.04em] text-(--ink-muted) px-1 py-[11px] max-[860px]:text-[0.46rem] max-[860px]:tracking-normal max-[860px]:px-px max-[860px]:py-2 max-[860px]:whitespace-nowrap max-[860px]:overflow-hidden max-[860px]:text-ellipsis rtl:text-[1.2rem] rtl:normal-case rtl:tracking-normal max-[860px]:rtl:text-[0.78rem] ${
+                className={`text-center mono text-[0.9rem] uppercase tracking-[0.04em] text-(--ink-muted) px-1 py-[11px] max-[860px]:text-[0.75rem] max-[860px]:tracking-normal max-[860px]:px-px max-[860px]:py-2 max-[860px]:whitespace-nowrap max-[860px]:overflow-hidden max-[860px]:text-ellipsis rtl:text-[1.2rem] rtl:normal-case rtl:tracking-normal max-[860px]:rtl:text-[0.78rem] ${
                   i === 0 ? "border-s-0" : "border-s border-(--surface)"
                 } ${i === 6 ? "text-(--accent) font-semibold bg-(--accent-soft)" : ""}`}
               >
-                {d}
+                <span className="max-[860px]:hidden">{d}</span>
+                <span className="hidden max-[860px]:inline" aria-hidden="true">{lang === "en" ? d.slice(0, 3) : d}</span>
               </div>
             ))}
           </div>
@@ -171,6 +181,7 @@ export default function NewCalendarPage() {
               return (
                 <div
                   key={idx}
+                  aria-current={isToday ? "date" : undefined}
                   className={`aspect-square flex flex-col items-center justify-center rounded-lg hover:bg-(--accent-soft) ${
                     isToday ? "bg-(--accent)" : ""
                   }`}
@@ -182,7 +193,7 @@ export default function NewCalendarPage() {
                   >
                     {isRTL ? toFarsiDigits(day) : day}
                   </span>
-                  <span className={`mono text-[0.62rem] mt-[3px] ${isToday ? "text-white" : "text-(--ink-muted)"}`}>
+                  <span dir="ltr" className={`text-[0.75rem] max-[480px]:text-[0.62rem] mt-[3px] ${isToday ? "text-white" : "text-(--ink-muted)"}`}>
                     {toGregorianLabel(jy, jm, day)}
                   </span>
                 </div>

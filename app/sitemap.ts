@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic';
 // read" failures in Google Search Console). REST is a single fetch.
 const FIRESTORE_ARTICLES_URL = `https://firestore.googleapis.com/v1/projects/${process.env.NEXT_PUBLIC_FB_PROJECTID}/databases/(default)/documents/articles`;
 
-async function fetchArticleIds(): Promise<string[]> {
-  const ids: string[] = [];
+async function fetchArticleIds(): Promise<{ id: string; updated?: Date }[]> {
+  const ids: { id: string; updated?: Date }[] = [];
   let pageToken: string | undefined;
 
   do {
@@ -26,7 +26,7 @@ async function fetchArticleIds(): Promise<string[]> {
 
     for (const doc of data.documents ?? []) {
       const id = doc.name?.split('/').pop();
-      if (id) ids.push(id);
+      if (id) ids.push({ id, updated: doc.updateTime ? new Date(doc.updateTime) : undefined });
     }
     pageToken = data.nextPageToken;
   } while (pageToken);
@@ -47,15 +47,22 @@ const staticPaths = [
   { path: 'technology/privacy', priority: 0.3, changeFrequency: 'yearly' as const },
   { path: 'calendar', priority: 0.5, changeFrequency: 'yearly' as const },
   { path: 'contact', priority: 0.5, changeFrequency: 'yearly' as const },
+  { path: 'about', priority: 0.6, changeFrequency: 'yearly' as const },
 ];
 
 // Emits one <url> entry per (route, locale) pair, each carrying hreflang
 // `alternates.languages` pointing at its sibling locale versions.
-function entriesFor(path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']): MetadataRoute.Sitemap {
+function entriesFor(
+  path: string,
+  priority: number,
+  changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'],
+  lastModified?: Date,
+): MetadataRoute.Sitemap {
   const languages = buildLanguageAlternates(path);
   return locales.map((locale) => ({
     url: localeUrl(locale, path),
-    lastModified: new Date(),
+    // Only emit a date when we know a real one; a fake "now" teaches crawlers to ignore lastmod.
+    ...(lastModified && { lastModified }),
     changeFrequency,
     priority,
     alternates: { languages },
@@ -69,8 +76,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const articleIds = await fetchArticleIds();
-    for (const id of articleIds) {
-      routes.push(...entriesFor(`articles/${id}`, 0.6, 'monthly'));
+    for (const { id, updated } of articleIds) {
+      routes.push(...entriesFor(`articles/${id}`, 0.6, 'monthly', updated));
     }
   } catch (error) {
     console.error('Error fetching articles for sitemap:', error);

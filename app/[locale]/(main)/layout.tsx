@@ -3,6 +3,7 @@ import "./new-theme.css";
 import Header from "./_components/Header";
 import Footer from "./_components/Footer";
 import RouteTransition from "./_components/RouteTransition";
+import SkipLink from "./_components/SkipLink";
 
 const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
@@ -42,9 +43,10 @@ export default function NewDesignLayout({
     <div
       className={`new-theme ${plexSans.variable} ${plexSansArabic.variable} ${plexMono.variable} ${newsreader.variable}`}
     >
+      <SkipLink />
       <RouteTransition />
       <Header />
-      <main>{children}</main>
+      <main id="main-content" tabIndex={-1} className="outline-none">{children}</main>
       <Footer />
     </div>
   );

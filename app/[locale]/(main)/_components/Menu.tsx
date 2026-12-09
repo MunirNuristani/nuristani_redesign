@@ -48,6 +48,7 @@ export default function Menu({ onClose }: { onClose: () => void }) {
       },
       { key: "calendar", label: calendar[lang], href: `${base}/calendar` },
       { key: "technology", label: technology[lang], href: `${base}/technology` },
+      { key: "about", label: phrases.about[lang], href: `${base}/about` },
       { key: "contact", label: contact[lang], href: `${base}/contact` },
     ],
     [base, lang, homePage, alphabet, dictionary, articles, books, images, pictures, historicalImages2, historicalFiguresTitle, calendar, technology, contact]
@@ -63,7 +64,7 @@ export default function Menu({ onClose }: { onClose: () => void }) {
         onClick={onClose}
         aria-label="Close navigation menu"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
@@ -73,7 +74,7 @@ export default function Menu({ onClose }: { onClose: () => void }) {
         onClick={onClose}
       >
         <Image src="/logo_original_noLabel.png" alt="Nuristani Cultural Foundation Logo" width={90} height={90} />
-        <h2 className="text-[1.2rem] text-center max-w-[22ch] m-0">{mainH1[lang] || mainH1.en}</h2>
+        <p className="text-[1.2rem] font-semibold text-center max-w-[22ch] m-0">{mainH1[lang] || mainH1.en}</p>
       </div>
 
       <div className="flex-1 flex flex-col justify-center gap-1 max-w-[560px] mx-auto w-full pt-[90px] px-[26px] pb-[50px] min-[861px]:pt-0 min-[861px]:px-11 min-[861px]:pb-15">
@@ -83,7 +84,12 @@ export default function Menu({ onClose }: { onClose: () => void }) {
           return (
             <div className="border-b border-(--line)" key={item.key}>
               {hasSubmenu ? (
-                <button className={menuLinkClass} onClick={() => setOpenSubmenu(isSubmenuOpen ? null : item.key)}>
+                <button
+                  type="button"
+                  className={menuLinkClass}
+                  aria-expanded={isSubmenuOpen}
+                  onClick={() => setOpenSubmenu(isSubmenuOpen ? null : item.key)}
+                >
                   <span>{item.label}</span>
                   <svg
                     width="16"
@@ -110,7 +116,7 @@ export default function Menu({ onClose }: { onClose: () => void }) {
                 >
                   {item.submenu!.map((sub) => (
                     <Link
-                      className="block pt-[10px] pr-[2px] pb-[14px] pl-[18px] text-[1.02rem] font-medium no-underline text-(--ink-muted) hover:text-(--accent-2)"
+                      className="block pt-[10px] pe-[2px] pb-[14px] ps-[18px] text-[1.02rem] font-medium no-underline text-(--ink-muted) hover:text-(--accent-2)"
                       href={sub.href}
                       key={sub.key}
                       onClick={onClose}

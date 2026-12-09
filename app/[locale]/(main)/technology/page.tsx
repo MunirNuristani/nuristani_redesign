@@ -66,8 +66,8 @@ export default function NewTechnologyPage() {
       <section className="page-hero">
         <div className="hero-bg" />
         <div className="wrap">
-          <p className="kicker">{downloadKeyboardText[lang]}</p>
           <h1>{keyboards[lang]}</h1>
+          <p className="lede">{downloadKeyboardText[lang]}</p>
         </div>
       </section>
 
@@ -77,17 +77,37 @@ export default function NewTechnologyPage() {
           <p className="wc-meaning" style={{ marginTop: 0 }}>{langSupportDetail[lang]}</p>
         </div>
 
-        <div className="dict-tabs" role="tablist">
+        <div className="dict-tabs" role="tablist" aria-label={String(keyboards[lang])}>
           {KEYBOARD_CONFIGS.map((c, i) => (
-            <button key={c.platform} className={tab === i ? "is-active" : ""} onClick={() => setTab(i)}>
+            <button
+              key={c.platform}
+              type="button"
+              role="tab"
+              id={`kb-tab-${c.platform}`}
+              aria-selected={tab === i}
+              aria-controls="kb-panel"
+              tabIndex={tab === i ? 0 : -1}
+              className={tab === i ? "is-active" : ""}
+              onClick={() => setTab(i)}
+              onKeyDown={(e) => {
+                const rtl = document.documentElement.dir === "rtl";
+                const step = e.key === "ArrowRight" ? (rtl ? -1 : 1) : e.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+                if (!step) return;
+                e.preventDefault();
+                const next = (i + step + KEYBOARD_CONFIGS.length) % KEYBOARD_CONFIGS.length;
+                setTab(next);
+                document.getElementById(`kb-tab-${KEYBOARD_CONFIGS[next].platform}`)?.focus();
+              }}
+            >
               {titles[c.platform]}
+              {!c.available && <span className="ms-1 text-[0.8em] opacity-70">· {comingSoon[lang]}</span>}
             </button>
           ))}
         </div>
 
-        <div className="word-card-full">
+        <div className="word-card-full" role="tabpanel" id="kb-panel" aria-labelledby={`kb-tab-${config.platform}`}>
           <span
-            className={`inline-block px-4 py-[6px] rounded-full text-[0.78rem] font-semibold ${
+            className={`inline-block px-4 py-[6px] rounded-full text-[0.9rem] font-semibold ${
               config.available ? "bg-(--accent-soft) text-(--accent)" : "bg-(--surface-2) text-(--ink-muted)"
             }`}
           >
@@ -118,7 +138,11 @@ export default function NewTechnologyPage() {
           {config.available && (
             <div className="cta-row" style={{ justifyContent: "flex-start", marginTop: 20 }}>
               {config.downloadUrl && (
-                <a href={config.downloadUrl} target="_blank" rel="noopener noreferrer" className="cta solid">
+                <a
+                  href={config.downloadUrl}
+                  className="cta solid"
+                  {...(config.downloadUrl.startsWith("/") ? { download: "" } : { target: "_blank", rel: "noopener noreferrer" })}
+                >
                   {download[lang]}
                 </a>
               )}

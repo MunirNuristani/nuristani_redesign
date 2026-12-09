@@ -24,10 +24,15 @@
 }
 .new-theme main { flex: 1; }
 
-.new-theme a { color: inherit; }
-.new-theme img { max-width: 100%; display: block; }
-.new-theme button, .new-theme input { font: inherit; color: inherit; }
-.new-theme button { cursor: pointer; }
+/* Element resets live in the base layer so Tailwind utility classes
+   (text-[1.3rem], font-semibold, …) can override them. Unlayered, they
+   silently won — e.g. the "Images" menu button lost its size and weight. */
+@layer base {
+  .new-theme a { color: inherit; }
+  .new-theme img { max-width: 100%; display: block; }
+  .new-theme :where(button, input, select, textarea) { font: inherit; color: inherit; }
+  .new-theme button { cursor: pointer; }
+}
 .new-theme :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .new-theme h1, .new-theme h2, .new-theme h3, .new-theme h4 { text-wrap: balance; }
 .new-theme .mono { font-family: var(--font-mono); }
@@ -53,10 +58,11 @@
 .new-theme section { position: relative; }
 .new-theme .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 40px; }
 .new-theme .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 34px; flex-wrap: wrap; }
-.new-theme .eyebrow { font-family: var(--font-mono); font-size: 0.95rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.new-theme .eyebrow { font-family: var(--font-latin), var(--font-arabic); font-weight: 600; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
 .new-theme .section-head h2 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem); font-weight: 600; margin: 0; }
-.new-theme .section-head .desc { color: var(--ink-muted); font-size: 0.88rem; max-width: 46ch; margin: 8px 0 0; line-height: 1.6; }
-.new-theme .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.new-theme .section-head .desc { color: var(--ink-muted); font-size: 1rem; max-width: 46ch; margin: 8px 0 0; line-height: 1.6; }
+/* Short and subtle: content should never look washed out while you read it. */
+.new-theme .reveal { opacity: 0.6; transform: translateY(8px); transition: opacity 0.2s ease-out, transform 0.2s ease-out; }
 .new-theme .reveal.is-visible { opacity: 1; transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) { .new-theme .reveal { opacity: 1; transform: none; transition: none; } }
 
@@ -93,9 +99,12 @@
 /* ---------------- live search ---------------- */
 .new-theme .search-box { max-width: 640px; margin: 0 auto 8px; position: relative; }
 .new-theme .search-box input {
-  width: 100%; padding: 17px 54px 17px 20px; border-radius: 10px; border: 1.5px solid var(--line);
+  width: 100%; padding-block: 17px; padding-inline: 20px 54px; border-radius: 10px; border: 1.5px solid var(--line);
   background: var(--ground); font-size: 1.15rem; text-align: start; transition: border-color 0.15s, box-shadow 0.15s;
 }
+/* type="search" adds a native clear button at the inline end that sits on top of our icon. */
+.new-theme .search-box input::-webkit-search-cancel-button,
+.new-theme .search-box input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .new-theme .search-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .new-theme .search-box .icon { position: absolute; top: 50%; inset-inline-end: 18px; transform: translateY(-50%); color: var(--ink-muted); font-family: var(--font-mono); font-size: 0.95rem; pointer-events: none; display: flex; }
 .new-theme .icon svg { display: block; }
@@ -110,9 +119,9 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 .new-theme .list-grid .article-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 16px 30px -18px rgba(20,30,20,0.4); }
-.new-theme .article-card .lang-pill { align-self: flex-start; font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.05em; background: var(--accent-soft); color: var(--accent); padding: 3px 8px; border-radius: 4px; }
+.new-theme .article-card .lang-pill { align-self: flex-start; font-family: inherit; font-weight: 600; font-size: 0.85rem; background: var(--accent-soft); color: var(--accent); padding: 3px 8px; border-radius: 4px; }
 .new-theme .article-card h4 { font-size: 1rem; font-weight: 600; margin: 0; line-height: 1.5; }
-.new-theme .article-card .by { font-size: 0.8rem; color: var(--ink-muted); }
+.new-theme .article-card .by { font-size: 0.9rem; color: var(--ink-muted); }
 .new-theme .article-card > .by { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); }
 .new-theme .article-card .article-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); }
 .new-theme .article-card .article-card-meta .lang-pill { align-self: auto; }
@@ -121,7 +130,7 @@
 .new-theme .list-toolbar { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 30px; }
 .new-theme .list-search { flex: 1; min-width: 220px; position: relative; }
 .new-theme .list-search input {
-  width: 100%; padding: 13px 46px 13px 16px; border-radius: 9px; border: 1.5px solid var(--line);
+  width: 100%; padding-block: 13px; padding-inline: 16px 46px; border-radius: 9px; border: 1.5px solid var(--line);
   background: var(--surface); font-size: 0.95rem; text-align: start;
 }
 .new-theme .list-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -132,15 +141,20 @@
 
 /* ---------------- image galleries ---------------- */
 .new-theme .gallery-grid { columns: 4 220px; column-gap: 14px; }
-.new-theme .gallery-item { break-inside: avoid; margin-bottom: 14px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; }
+.new-theme .gallery-item { display: block; width: 100%; padding: 0; text-align: start; break-inside: avoid; margin-bottom: 14px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; }
 .new-theme .gallery-item .gallery-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
 .new-theme .gallery-item .gallery-media img { object-fit: cover; transition: transform 0.3s ease; }
 .new-theme .gallery-item:hover .gallery-media img { transform: scale(1.03); }
-.new-theme .gallery-item .caption { margin: 0; padding: 8px 10px; font-size: 0.82rem; color: var(--ink-muted); background: var(--surface); }
+.new-theme .gallery-item .caption { margin: 0; padding: 8px 10px; font-size: 0.92rem; color: var(--ink-muted); background: var(--surface); }
 .new-theme .figures-grid .gallery-media { aspect-ratio: 3 / 4; }
 .new-theme .gallery-lightbox { position: fixed; inset: 0; background: rgba(10,14,11,0.92); z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 30px; }
 .new-theme .gallery-lightbox img { max-width: 100%; max-height: 78vh; border-radius: 6px; }
 .new-theme .gallery-lightbox .caption { margin: 0; max-width: 640px; text-align: center; color: #fff; font-size: 1rem; }
+.new-theme .gallery-lightbox .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.14); color: #fff; border: none; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; }
+.new-theme .gallery-lightbox .nav-btn:hover { background: rgba(255,255,255,0.26); }
+.new-theme .gallery-lightbox .nav-btn.prev { inset-inline-start: 20px; }
+.new-theme .gallery-lightbox .nav-btn.next { inset-inline-end: 20px; }
+.new-theme .gallery-lightbox .counter { color: rgba(255,255,255,0.75); font-size: 0.9rem; font-family: var(--font-latin); }
 .new-theme .gallery-lightbox .close-btn { position: absolute; top: 24px; inset-inline-end: 24px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.12); color: #fff; border: none; font-size: 1.2rem; }
 .new-theme .gallery-loading { text-align: center; padding: 60px 0; color: var(--ink-muted); }
 
@@ -150,20 +164,20 @@
 .new-theme  .hero-bg { opacity: 0.55; }
 .new-theme .page-hero .wrap { position: relative; max-width: 760px; }
 .new-theme .page-hero h1 { font-size: clamp(1.9rem, 1.5rem + 2vw, 2.7rem); font-weight: 600; margin: 0 0 8px; }
-.new-theme .page-hero .kicker { font-family: var(--font-arabic); font-size: 1.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
-.new-theme .page-hero .lede { color: var(--ink-muted); font-size: 0.95rem; line-height: 1.8; max-width: 55ch; margin: 0 auto 30px; }
+.new-theme .page-hero .kicker { font-family: var(--font-latin), var(--font-arabic); font-size: 1.1rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+.new-theme .page-hero .lede { color: var(--ink-muted); font-size: 1.02rem; line-height: 1.8; max-width: 55ch; margin: 0 auto 30px; }
 /* ---------------- dictionary ---------------- */
 .new-theme .dict-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 10px; margin-bottom: 26px; }
 .new-theme .dict-tabs button { padding: 10px 20px; border-radius: 7px; border: none; background: transparent; color: var(--ink-muted); font-size: 0.88rem; font-weight: 600; }
 .new-theme .dict-tabs button.is-active { background: var(--accent); color: #fff; }
-.new-theme .search-box.large input { padding: 20px 60px 20px 24px; font-size: 1.3rem; border-radius: 12px; }
+.new-theme .search-box.large input { padding-block: 20px; padding-inline: 24px 60px; font-size: 1.3rem; border-radius: 12px; }
 .new-theme .search-box.large .icon { font-size: 1.2rem; inset-inline-end: 24px; }
 .new-theme .dict-results { max-width: 760px; margin: 0 auto; padding: 0 40px 90px; }
-.new-theme .result-section-label { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); margin: 34px 0 14px; }
+.new-theme .result-section-label { display: flex; align-items: center; gap: 10px; font-family: var(--font-latin), var(--font-arabic); font-weight: 600; font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); margin: 34px 0 14px; }
 .new-theme .result-section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .new-theme .word-card-full { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; margin-bottom: 14px; }
 .new-theme .word-card-full .wc-meaning { font-size: 0.95rem; line-height: 1.85; color: var(--ink); }
-.new-theme .word-card-full .wc-gloss-label { font-family: var(--font-mono); font-size: 0.88rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); margin: 14px 0 4px; }
+.new-theme .word-card-full .wc-gloss-label { font-family: var(--font-latin), var(--font-arabic); font-weight: 600; font-size: 0.88rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); margin: 14px 0 4px; }
 .new-theme .dict-empty { text-align: center; padding: 60px 0; color: var(--ink-muted); }
 .new-theme .dict-empty h3 { color: var(--ink); font-size: 1.2rem; margin: 0 0 10px; }
 
@@ -171,7 +185,9 @@
 /* .article-body's descendant rules (p/h2/h3/h4/img/a/ul/ol/li/blockquote/strong) style raw HTML
    injected via dangerouslySetInnerHTML — there's no JSX element to attach a Tailwind class to,
    so this typography block stays as CSS. */
-.new-theme .article-body { font-size: 1rem; line-height: 2; color: var(--ink); }
+.new-theme .article-body { font-size: 1rem; line-height: 2; color: var(--ink); max-width: 70ch; margin-inline: auto; }
+/* Arabic-script body text needs more size and leading than Latin. */
+.new-theme .article-body:where([dir="rtl"], :lang(fa), :lang(ps)) { font-size: 1.2rem; line-height: 1.95; }
 .new-theme .article-body p { margin: 0 0 20px; }
 .new-theme .article-body h2, .new-theme .article-body h3, .new-theme .article-body h4 { font-weight: 600; line-height: 1.5; margin: 36px 0 14px; }
 .new-theme .article-body h2 { font-size: 1.35rem; }
@@ -195,7 +211,7 @@
 .new-theme .wrap { padding-inline: 22px; }
 .new-theme .cta-row { margin-inline-start: 0; }
 .new-theme .dict-results { padding-inline: 22px; }
-.new-theme .search-box.large input { font-size: 1.05rem; padding: 16px 50px 16px 18px; }
+.new-theme .search-box.large input { font-size: 1.05rem; padding-block: 16px; padding-inline: 18px 50px; }
 .new-theme .gallery-grid { columns: 2 160px; }
 .new-theme .page-hero h1 { font-size: 1.6rem; }
 .new-theme .page-hero .kicker { font-size: 1rem; }

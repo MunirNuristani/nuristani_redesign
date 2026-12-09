@@ -1,6 +1,6 @@
 import { collection, getCountFromServer, getDocs, limit, orderBy, query } from "firebase/firestore";
 import { db } from "@/utils/firebase-config";
-import HomeClient, { Article, Book } from "./HomeClient";
+import HomeClient, { Article, Book, FigurePreview } from "./HomeClient";
 
 // Firestore web SDK keeps a persistent stream that doesn't survive the one-shot `next build` step.
 export const dynamic = "force-dynamic";
@@ -48,6 +48,8 @@ async function getBooks(): Promise<Book[]> {
         id: doc.id,
         title: data.title || "",
         author: data.author || "",
+        coverUrl: data.coverUrl || null,
+        linkUrl: data.linkUrl || null,
       };
     });
   } catch (error) {
@@ -56,10 +58,30 @@ async function getBooks(): Promise<Book[]> {
   }
 }
 
+async function getFigures(): Promise<FigurePreview[]> {
+  try {
+    const snapshot = await getDocs(
+      query(collection(db, "historicalFigures"), orderBy("createdAt", "asc"), limit(8))
+    );
+    const figures = snapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        return { id: doc.id, imageUrl: data.imageUrl || "", caption: data.caption || {} };
+      })
+      .filter((f) => f.imageUrl);
+    // The oldest entry is the site owner's own photo: show it last in the grid.
+    return figures.length > 1 ? [...figures.slice(1), figures[0]] : figures;
+  } catch (error) {
+    console.error("Error fetching historical figures:", error);
+    return [];
+  }
+}
+
 export default async function NewHomePage() {
-  const [{ preview: articles, total: articleCount }, books] = await Promise.all([
+  const [{ preview: articles, total: articleCount }, books, figures] = await Promise.all([
     getArticles(),
     getBooks(),
+    getFigures(),
   ]);
 
   const stats = {
@@ -68,5 +90,5 @@ export default async function NewHomePage() {
     articles: articleCount,
   };
 
-  return <HomeClient articles={articles} books={books} stats={stats} />;
+  return <HomeClient articles={articles} books={books} figures={figures} stats={stats} />;
 }

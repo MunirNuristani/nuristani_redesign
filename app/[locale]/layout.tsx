@@ -34,7 +34,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#3b82f6",
+  themeColor: "#2e6f5c",
 };
 
 export async function generateStaticParams() {
@@ -59,21 +59,6 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
       template: "%s | Nuristani Cultural Foundation",
     },
     description: localeDescriptions[locale],
-    keywords: [
-      "Nuristani",
-      "Nuristan",
-      "Afghanistan",
-      "culture",
-      "heritage",
-      "language",
-      "dictionary",
-      "alphabet",
-      "نورستان",
-      "نورستانی",
-      "Kalasha Ala",
-      "Nuristani dictionary",
-      "learn Nuristani",
-    ],
     authors: [{ name: "Mirza Taza Gul Khan Cultural Foundation" }],
     creator: "Mirza Taza Gul Khan Cultural Foundation",
     publisher: "Nuristani.info",
@@ -100,7 +85,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
       description: localeDescriptions[locale],
       images: [
         {
-          url: "/logo_original_noLabel.png",
+          url: "/og-default.png",
           width: 1200,
           height: 630,
           alt: "Mirza Taza Gul Khan Cultural Foundation",
@@ -111,7 +96,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
       card: "summary_large_image",
       title: "Mirza Taza Gul Khan Cultural Foundation",
       description: "Preserving Nuristani language, culture, and heritage",
-      images: ["/logo_original_noLabel.png"],
+      images: ["/og-default.png"],
       creator: "@nuristani_info",
     },
     alternates: {
