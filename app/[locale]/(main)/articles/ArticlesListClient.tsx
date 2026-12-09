@@ -24,6 +24,23 @@ const LANG_LABEL_KEY: Record<string, keyof typeof phrases> = {
   nr: "nuristani",
 };
 
+// Sort key that keeps numbered series in order: "Part two" < "Part ten" < "Last Part".
+const PART_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6,
+};
+function seriesSortKey(title: string): string {
+  return title
+    .replace(/\blast part\b/i, "part 999")
+    .replace(/\bpart (\w+)/i, (m, w: string) => {
+      const n = PART_WORDS[w.toLowerCase()] ?? (Number.isFinite(+w) ? +w : null);
+      return n == null ? m : `part ${String(n).padStart(3, "0")}`;
+    });
+}
+const tidy = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+type SortMode = "featured" | "az";
+
 export default function ArticlesListClient({ articles }: { articles: Article[] }) {
   const { state } = useAppContext();
   const { language: lang } = state;
@@ -32,6 +49,7 @@ export default function ArticlesListClient({ articles }: { articles: Article[] }
 
   const [q, setQ] = useState("");
   const [filterLang, setFilterLang] = useState("all");
+  const [sort, setSort] = useState<SortMode>("featured");
 
   useEffect(() => {
     trackSession();
@@ -39,11 +57,15 @@ export default function ArticlesListClient({ articles }: { articles: Article[] }
   }, []);
 
   const filtered = useMemo(() => {
-    let list = [...articles].sort((a, b) => {
-      const an = lang === "en" ? a.nameEn || a.name : a.name;
-      const bn = lang === "en" ? b.nameEn || b.name : b.name;
-      return an.localeCompare(bn);
-    });
+    // "featured" keeps the order set in the admin panel (Firestore `order`).
+    let list =
+      sort === "az"
+        ? [...articles].sort((a, b) => {
+            const an = seriesSortKey(lang === "en" ? a.nameEn || a.name : a.name);
+            const bn = seriesSortKey(lang === "en" ? b.nameEn || b.name : b.name);
+            return an.localeCompare(bn, lang === "en" ? "en" : "fa");
+          })
+        : [...articles];
     if (q.trim()) {
       const needle = q.trim().toLowerCase();
       list = list.filter((a) => {
@@ -56,7 +78,7 @@ export default function ArticlesListClient({ articles }: { articles: Article[] }
       list = list.filter((a) => a.language === filterLang);
     }
     return list;
-  }, [articles, q, filterLang, lang]);
+  }, [articles, q, filterLang, lang, sort]);
 
   return (
     <>
@@ -72,7 +94,9 @@ export default function ArticlesListClient({ articles }: { articles: Article[] }
         <div className="list-toolbar">
           <div className="list-search">
             <input
-              type="text"
+              type="search"
+              dir="auto"
+              aria-label={phrases.searchArticlePlaceholder[lang]}
               placeholder={phrases.searchArticlePlaceholder[lang]}
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -85,7 +109,17 @@ export default function ArticlesListClient({ articles }: { articles: Article[] }
             </span>
           </div>
           <select
-            className="px-4 py-3 rounded-[9px] border-[1.5px] border-(--line) bg-(--surface) text-[0.9rem]"
+            className="px-4 py-3 rounded-[9px] border-[1.5px] border-(--line) bg-(--surface) text-[0.95rem]"
+            aria-label={phrases.sortBy[lang]}
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortMode)}
+          >
+            <option value="featured">{phrases.sortFeatured[lang]}</option>
+            <option value="az">{phrases.sortAZ[lang]}</option>
+          </select>
+          <select
+            className="px-4 py-3 rounded-[9px] border-[1.5px] border-(--line) bg-(--surface) text-[0.95rem]"
+            aria-label={phrases.language[lang]}
             value={filterLang}
             onChange={(e) => setFilterLang(e.target.value)}
           >
@@ -117,10 +151,10 @@ export default function ArticlesListClient({ articles }: { articles: Article[] }
                   })
                 }
               >
-                <h4>{lang === "en" && a.nameEn ? a.nameEn : a.name}</h4>
+                <h2 className="text-[1.05rem] font-semibold m-0 leading-normal">{lang === "en" && a.nameEn ? tidy(a.nameEn) : a.name}</h2>
                 <div className="article-card-meta">
                   <span className="by">{lang === "en" && a.authorEn ? a.authorEn : a.author}</span>
-                  <span className="lang-pill mono">
+                  <span className="lang-pill">
                     {phrases[LANG_LABEL_KEY[a.language] || "farsi"][lang]}
                   </span>
                 </div>

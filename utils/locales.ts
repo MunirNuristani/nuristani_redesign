@@ -6,13 +6,14 @@ export function isLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);
 }
 
-// BCP-47-ish tags used for the <html lang> attribute. "nur" is a
-// placeholder tag for Kalasha Ala Nuristani, which has no standard code.
+// BCP-47 tags used for <html lang> and for hreflang. Kalasha Ala is the
+// Waigali language (ISO 639-3 "wbk"); the old "nur" / "nr" values were not
+// Nuristani ("nr" is South Ndebele).
 export const localeHtmlLang: Record<Locale, string> = {
   en: 'en',
   prs: 'fa-AF',
   ps: 'ps',
-  nr: 'nur',
+  nr: 'wbk',
 };
 
 const rtlLocales: readonly Locale[] = ['prs', 'ps', 'nr'];
@@ -32,7 +33,7 @@ export const localeOgLocale: Record<Locale, string> = {
   en: 'en_US',
   prs: 'fa_AF',
   ps: 'ps_AF',
-  nr: 'nr_AF',
+  nr: 'ps_AF', // Open Graph has no Nuristani locale; Pashto (Afghanistan) is the closest valid one
 };
 
 const baseUrl = 'https://nuristani.info';
@@ -44,7 +45,7 @@ export function buildLanguageAlternates(path: string): Record<string, string> {
   const suffix = path ? `/${path}` : '';
   const entries: Record<string, string> = {};
   for (const locale of locales) {
-    entries[locale] = `${baseUrl}/${locale}${suffix}`;
+    entries[localeHtmlLang[locale]] = `${baseUrl}/${locale}${suffix}`;
   }
   entries['x-default'] = `${baseUrl}/${defaultLocale}${suffix}`;
   return entries;

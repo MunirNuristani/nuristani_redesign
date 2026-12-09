@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAppContext } from "@/context/AppContext";
 import { phrases } from "@/utils/i18n";
+import LocaleLink from "@/app/components/LocaleLink";
 import {
   trackSession,
   trackPageVisit,
@@ -12,6 +13,12 @@ import {
 } from "@/utils/analytics";
 
 type DictionaryType = "dariToNuristani" | "nuristaniToPashtoDari";
+
+// Starter words that exist in each dictionary (checked against the JSON data).
+const EXAMPLE_WORDS: Record<DictionaryType, string[]> = {
+  dariToNuristani: ["آب", "خانه", "کوه", "برف", "درخت", "مادر"],
+  nuristaniToPashtoDari: ["تَته", "چیچي", "مڅه", "سوت", "چام", "پوټ"],
+};
 
 interface WordData {
   Word: string;
@@ -116,9 +123,14 @@ export default function NewDictionaryPage() {
             </button>
           </div>
 
-          <div className="search-box large">
+          <div className="search-box large" role="search">
             <input
-              type="text"
+              type="search"
+              dir={lang === "en" ? "ltr" : "rtl"}
+              lang={dict === "dariToNuristani" ? "fa-AF" : "wbk"}
+              enterKeyHint="search"
+              spellCheck={false}
+              aria-label={phrases.dictSearchLabel[lang]}
               placeholder={phrases.searchPlaceholder[lang]}
               autoComplete="off"
               value={query}
@@ -138,15 +150,37 @@ export default function NewDictionaryPage() {
         {!hasSearched && (
           <div className="dict-empty">
             <h3>{dict === "dariToNuristani" ? phrases.dicWelcomeText[lang] : phrases.secondDicWelcomeText[lang]}</h3>
+            <p className="mb-[14px]">{phrases.tryTheseWords[lang]}</p>
+            <div className="flex flex-wrap justify-center gap-[10px]">
+              {EXAMPLE_WORDS[dict].map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  dir="rtl"
+                  className="bg-(--surface) border border-(--line) rounded-full px-[18px] py-[9px] text-[1.05rem] text-(--ink) hover:border-(--accent) hover:text-(--accent)"
+                  onClick={() => setQuery(w)}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
-        {hasSearched && loading && <p className="dict-empty">{phrases.searching[lang]}</p>}
+        {hasSearched && loading && <p className="dict-empty" role="status">{phrases.searching[lang]}</p>}
 
         {hasSearched && !loading && exactMatches.length === 0 && similarWords.length === 0 && (
           <div className="dict-empty">
             <h3>{phrases.noResultFound[lang]}</h3>
             <p>{phrases.noResultDetail[lang]}</p>
+            <p className="mt-[18px] text-[0.95rem]">
+              {phrases.noResultHelpLead[lang]}{" "}
+              <LocaleLink href="/alphabet" className="text-(--accent) underline underline-offset-4">{phrases.checkAlphabet[lang]}</LocaleLink>
+              {" · "}
+              <LocaleLink href="/technology" className="text-(--accent) underline underline-offset-4">{phrases.getKeyboard[lang]}</LocaleLink>
+              {" · "}
+              <LocaleLink href={`/contact?word=${encodeURIComponent(query.trim())}`} className="text-(--accent) underline underline-offset-4">{phrases.suggestWord[lang]}</LocaleLink>
+            </p>
           </div>
         )}
 
@@ -183,6 +217,14 @@ export default function NewDictionaryPage() {
                     )}
                   </>
                 )}
+                <p className="mt-4 mb-0 text-[0.95rem]">
+                  <LocaleLink
+                    href={`/dictionary/${dict === "dariToNuristani" ? "dari" : "nuristani"}/${encodeURIComponent((w.Word ?? "").replace(/\s+/g, " ").trim())}`}
+                    className="text-(--accent) underline underline-offset-4"
+                  >
+                    {phrases.wordPage[lang]}
+                  </LocaleLink>
+                </p>
               </div>
             ))}
           </>

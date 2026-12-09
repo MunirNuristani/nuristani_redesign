@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useAppContext } from "@/context/AppContext";
 import { phrases } from "@/utils/i18n";
@@ -28,13 +28,37 @@ export default function NewContactPage() {
   const [mailMessage, setMailMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "sent" | "failed">("idle");
   const [sending, setSending] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const msgRef = useRef<HTMLTextAreaElement>(null);
+  const dialogCloseRef = useRef<HTMLButtonElement>(null);
+
+  // Prefill from the dictionary's "suggest this word" link: /contact?word=...
+  useEffect(() => {
+    const word = new URLSearchParams(window.location.search).get("word")?.trim();
+    if (!word) return;
+    const text =
+      lang === "en"
+        ? `I searched the dictionary for "${word}" and couldn't find it. `
+        : `کلمه «${word}» را در قاموس جستجو کردم و پیدا نشد. `;
+    setMsg((m) => (m.Message ? m : { ...m, Message: text }));
+    setValidation((v) => ({ ...v, msg: text.length >= 10 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setMailMessage(sendMessageBody[lang] || "");
   }, [lang, sendMessageBody]);
 
+  const isFormValid = validation.name && validation.email && validation.msg;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isFormValid) {
+      setTouched({ name: true, email: true, msg: true });
+      (!validation.name ? nameRef : !validation.email ? emailRef : msgRef).current?.focus();
+      return;
+    }
     setSending(true);
     try {
       await axios.post("/api/sendMessage", { Name: msg.Name, Email: msg.Email, Message: mailMessage, lang });
@@ -69,12 +93,11 @@ export default function NewContactPage() {
     setValidation((v) => ({ ...v, msg: value.length >= 10 }));
   };
 
-  const isFormValid = validation.name && validation.email && validation.msg;
-
   useEffect(() => {
     if (status === "idle") return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setStatus("idle");
     window.addEventListener("keydown", onKey);
+    dialogCloseRef.current?.focus();
     return () => window.removeEventListener("keydown", onKey);
   }, [status]);
 
@@ -88,31 +111,45 @@ export default function NewContactPage() {
       </section>
 
       <div className="dict-results" style={{ maxWidth: 680 }}>
-        <p className="lede">{contactMsgSalutation[lang]}</p>
-        <p className="lede">{contactMsgDetails[lang]}</p>
-        <p className="lede" dangerouslySetInnerHTML={{ __html: contactMsgClosing[lang] }} />
+        <p className="lede">
+          {contactMsgSalutation[lang]} {contactMsgDetails[lang]}
+        </p>
+        <p className="text-[1rem] text-(--ink-muted)" dangerouslySetInnerHTML={{ __html: contactMsgClosing[lang] }} />
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 mt-[30px]">
           <div className="flex flex-col gap-[7px]">
-            <label htmlFor="c-name" className="text-[0.82rem] font-semibold text-(--ink-muted)">{name[lang]}</label>
+            <label htmlFor="c-name" className="text-[0.95rem] font-semibold text-(--ink)">{name[lang]}</label>
             <input
               id="c-name"
+              ref={nameRef}
               type="text"
+              name="name"
+              autoComplete="name"
+              required
+              aria-invalid={touched.name && !validation.name}
+              aria-describedby={touched.name && !validation.name ? "c-name-err" : undefined}
               className="w-full font-[inherit] text-[0.98rem] px-4 py-[13px] border border-(--line) rounded-lg bg-(--surface) text-(--ink) focus:outline-none focus:border-(--accent) focus:shadow-[0_0_0_4px_var(--accent-soft)]"
               value={msg.Name}
               onChange={handleNameChange}
               onBlur={() => setTouched((t) => ({ ...t, name: true }))}
             />
             {touched.name && !validation.name && (
-              <p className="m-0 text-[0.8rem] text-(--accent-2)">{nameValidation[lang]}</p>
+              <p id="c-name-err" className="m-0 text-[0.9rem] text-(--accent-2)">{nameValidation[lang]}</p>
             )}
           </div>
 
           <div className="flex flex-col gap-[7px]">
-            <label htmlFor="c-email" className="text-[0.82rem] font-semibold text-(--ink-muted)">{email[lang]}</label>
+            <label htmlFor="c-email" className="text-[0.95rem] font-semibold text-(--ink)">{email[lang]}</label>
             <input
               id="c-email"
+              ref={emailRef}
               type="email"
+              name="email"
+              autoComplete="email"
+              dir="ltr"
+              required
+              aria-invalid={touched.email && !validation.email}
+              aria-describedby={touched.email && !validation.email ? "c-email-err" : undefined}
               placeholder="email@example.com"
               className="w-full font-[inherit] text-[0.98rem] px-4 py-[13px] border border-(--line) rounded-lg bg-(--surface) text-(--ink) focus:outline-none focus:border-(--accent) focus:shadow-[0_0_0_4px_var(--accent-soft)]"
               value={msg.Email}
@@ -120,28 +157,35 @@ export default function NewContactPage() {
               onBlur={() => setTouched((t) => ({ ...t, email: true }))}
             />
             {touched.email && !validation.email && (
-              <p className="m-0 text-[0.8rem] text-(--accent-2)">{emailValidation[lang]}</p>
+              <p id="c-email-err" className="m-0 text-[0.9rem] text-(--accent-2)">{emailValidation[lang]}</p>
             )}
           </div>
 
           <div className="flex flex-col gap-[7px]">
-            <label htmlFor="c-message" className="text-[0.82rem] font-semibold text-(--ink-muted)">{message[lang]}</label>
+            <label htmlFor="c-message" className="text-[0.95rem] font-semibold text-(--ink)">{message[lang]}</label>
             <textarea
               id="c-message"
-              rows={5}
+              ref={msgRef}
+              name="message"
+              dir="auto"
+              required
+              minLength={10}
+              rows={6}
+              aria-invalid={touched.msg && !validation.msg}
+              aria-describedby="c-msg-meta"
               className="w-full font-[inherit] text-[0.98rem] px-4 py-[13px] border border-(--line) rounded-lg bg-(--surface) text-(--ink) resize-y focus:outline-none focus:border-(--accent) focus:shadow-[0_0_0_4px_var(--accent-soft)]"
               value={msg.Message}
               onChange={handleMessageChange}
               onBlur={() => setTouched((t) => ({ ...t, msg: true }))}
             />
-            <div className="flex justify-between text-[0.8rem] text-(--ink-muted)">
+            <div id="c-msg-meta" className="flex justify-between text-[0.9rem] text-(--ink-muted)">
               <span>{letterCount[lang]}: {msg.Message.length}</span>
               {touched.msg && !validation.msg && <span className="text-(--accent-2)">{messageValidation[lang]}</span>}
             </div>
           </div>
 
-          <button type="submit" className="cta solid" disabled={!isFormValid || sending} style={{ width: "100%", justifyContent: "center" }}>
-            {send[lang]}
+          <button type="submit" className="cta solid" disabled={sending} aria-busy={sending} style={{ width: "100%", justifyContent: "center" }}>
+            {sending ? "…" : send[lang]}
           </button>
         </form>
       </div>
@@ -152,12 +196,17 @@ export default function NewContactPage() {
           onClick={() => setStatus("idle")}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-live="assertive"
             className="relative bg-(--surface) rounded-(--radius) pt-10 px-8 pb-8 max-w-[420px] w-full text-center shadow-[0_30px_60px_-20px_rgba(20,30,20,0.5)] motion-safe:animate-[confirmModalIn_0.25s_ease] motion-reduce:animate-none"
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              className="absolute top-[14px] end-[14px] w-8 h-8 rounded-full bg-transparent border-0 text-(--ink-muted) flex items-center justify-center transition-colors duration-150 ease-in-out hover:bg-(--surface-2)"
-              aria-label="Close"
+              ref={dialogCloseRef}
+              type="button"
+              className="absolute top-[14px] end-[14px] w-11 h-11 rounded-full bg-transparent border-0 text-(--ink-muted) flex items-center justify-center transition-colors duration-150 ease-in-out hover:bg-(--surface-2)"
+              aria-label={String(phrases.close[lang])}
               onClick={() => setStatus("idle")}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">

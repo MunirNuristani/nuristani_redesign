@@ -36,11 +36,11 @@ export default function Footer() {
   };
 
   const footerLinkClass =
-    "no-underline text-[0.88rem] text-white/90 relative inline-block transition-colors duration-200 ease-in-out hover:text-white after:content-[''] after:absolute after:start-0 after:-bottom-0.5 after:w-0 after:h-px after:bg-white after:transition-[width] after:duration-[250ms] after:ease-in-out hover:after:w-full";
+    "no-underline text-[0.95rem] text-white/90 relative inline-block transition-colors duration-200 ease-in-out hover:text-white after:content-[''] after:absolute after:start-0 after:-bottom-0.5 after:w-0 after:h-px after:bg-white after:transition-[width] after:duration-[250ms] after:ease-in-out hover:after:w-full";
   const footerListClass = "list-none m-0 p-0 grid gap-[11px]";
-  const footerHeadingClass = "mono text-[0.82rem] tracking-[0.1em] text-white/60 mb-4 uppercase";
+  const footerHeadingClass = "text-[0.9rem] font-semibold tracking-[0.04em] text-white/75 mt-0 mb-4 uppercase";
   const footerSocialLinkClass =
-    "w-9 h-9 rounded-full shrink-0 flex items-center justify-center bg-white/12 border border-white/24 text-white transition-[background-color,transform,border-color] duration-200 ease-in-out hover:bg-(--accent-2) hover:border-(--accent-2) hover:-translate-y-[3px]";
+    "w-11 h-11 rounded-full shrink-0 flex items-center justify-center bg-white/12 border border-white/24 text-white transition-[background-color,transform,border-color] duration-200 ease-in-out hover:bg-(--accent-2) hover:border-(--accent-2) hover:-translate-y-[3px]";
 
   return (
     <footer className="relative overflow-hidden bg-(--accent) text-white pt-14">
@@ -53,8 +53,8 @@ export default function Footer() {
           <Link href={base} className="flex items-center gap-[14px] no-underline">
             <Image src="/logo_original_noLabel_invert.png" alt="" width={54} height={54} className="block shrink-0" />
             <div>
-              <h5 className="mono text-[0.92rem] tracking-[0.08em] uppercase text-white m-0">NURISTANI.INFO</h5>
-              <p className="mt-[6px] text-[0.82rem] text-white/72 max-w-[34ch] leading-[1.6]">{phrases.mainH1[lang]}</p>
+              <p className="text-[0.95rem] font-semibold tracking-[0.06em] uppercase text-white m-0">NURISTANI.INFO</p>
+              <p className="mt-[6px] text-[0.92rem] text-white/80 max-w-[34ch] leading-[1.6]">{phrases.mainH1[lang]}</p>
             </div>
           </Link>
           <button
@@ -68,49 +68,54 @@ export default function Footer() {
         </div>
 
         <div className="grid grid-cols-3 gap-[30px] py-10 max-[860px]:grid-cols-2 max-[480px]:grid-cols-1 max-[480px]:gap-[26px]">
-          <div>
-            <h5 className={footerHeadingClass}>{phrases.dictionary[lang]}</h5>
+          <nav aria-labelledby="footer-language">
+            <h2 id="footer-language" className={footerHeadingClass}>{phrases.kalashaAla[lang]}</h2>
             <ul className={footerListClass}>
-              <li><Link className={footerLinkClass} href={`${base}/alphabet`}>{phrases.alphabet[lang]}</Link></li>
               <li><Link className={footerLinkClass} href={`${base}/dictionary`}>{phrases.dictionary[lang]}</Link></li>
+              <li><Link className={footerLinkClass} href={`${base}/alphabet`}>{phrases.alphabet[lang]}</Link></li>
+              <li><Link className={footerLinkClass} href={`${base}/technology`}>{phrases.keyboards[lang]}</Link></li>
+              <li><Link className={footerLinkClass} href={`${base}/technology/privacy`}>{phrases.privacyPolicy[lang]}</Link></li>
+              <li><Link className={footerLinkClass} href={`${base}/calendar`}>{phrases.calendar[lang]}</Link></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="footer-library">
+            <h2 id="footer-library" className={footerHeadingClass}>{phrases.digitalLibrary[lang]}</h2>
+            <ul className={footerListClass}>
               <li><Link className={footerLinkClass} href={`${base}/articles`}>{phrases.articles[lang]}</Link></li>
               <li><Link className={footerLinkClass} href={`${base}/books`}>{phrases.books[lang]}</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h5 className={footerHeadingClass}>{phrases.images[lang]}</h5>
-            <ul className={footerListClass}>
               <li><Link className={footerLinkClass} href={`${base}/landscape_images`}>{phrases.pictures[lang]}</Link></li>
               <li><Link className={footerLinkClass} href={`${base}/historic_images`}>{phrases.historicalImages2[lang]}</Link></li>
               <li><Link className={footerLinkClass} href={`${base}/historical-figures`}>{phrases.historicalFiguresTitle[lang]}</Link></li>
-              <li><Link className={footerLinkClass} href={`${base}/calendar`}>{phrases.calendar[lang]}</Link></li>
             </ul>
-          </div>
+          </nav>
           <div>
-            <h5 className={footerHeadingClass}>{phrases.contact[lang]}</h5>
+            <h2 className={footerHeadingClass}>{phrases.about[lang]}</h2>
             <ul className={footerListClass}>
+              <li><Link className={footerLinkClass} href={`${base}/about`}>{phrases.aboutTitle[lang]}</Link></li>
+              <li><Link className={footerLinkClass} href={`${base}/contact`}>{phrases.contact[lang]}</Link></li>
               <li>
-                <a href="mailto:mtkgfoundation@gmail.com" dir="ltr" className="mono inline-block">
+                {/* TODO: confirm the public address — the contact page text says info@nuristani.info */}
+                <a href="mailto:mtkgfoundation@gmail.com" dir="ltr" className={`${footerLinkClass} inline-block`}>
                   mtkgfoundation@gmail.com
                 </a>
               </li>
             </ul>
             <div className="flex gap-[10px] mt-[18px]">
               <a className={footerSocialLinkClass} href="https://www.facebook.com/MTGCF/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                <FaFacebookF size={14} />
+                <FaFacebookF size={14} aria-hidden="true" />
               </a>
               <a className={footerSocialLinkClass} href="https://www.instagram.com/mtgkfoundation/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                <FaInstagram size={16} />
+                <FaInstagram size={16} aria-hidden="true" />
               </a>
               <a className={footerSocialLinkClass} href="mailto:mtkgfoundation@gmail.com" aria-label="Email">
-                <FaEnvelope size={14} />
+                <FaEnvelope size={14} aria-hidden="true" />
               </a>
             </div>
           </div>
         </div>
 
-        <div className="flex justify-between items-center flex-wrap gap-[10px] py-[22px] border-t border-white/[0.18] text-[0.78rem] text-white/62">
-          <span>{phrases.copyWrite[lang]}</span>
+        <div className="flex justify-between items-center flex-wrap gap-[10px] py-[22px] border-t border-white/[0.18] text-[0.88rem] text-white/75">
+          <span>© {new Date().getFullYear()} {phrases.mainH1[lang] || phrases.mainH1.en}</span>
           <span dir="ltr" className="mono">nuristani.info</span>
         </div>
       </div>

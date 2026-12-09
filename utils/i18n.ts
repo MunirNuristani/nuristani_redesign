@@ -1,3 +1,5 @@
+import { extraPhrases } from "./i18nExtra";
+
 export const phrases = {
   homePage: {
     en: "Home",
@@ -181,13 +183,13 @@ export const phrases = {
     nr: "اݩت",
   },
   contactMsgSalutation: {
-    en: "Dear lovers of Nuristani Language and culture!",
+    en: "Dear friends of the Nuristani language and culture,",
     prs: "دوستداران گرامی زبان و فرهنگ نورستانی!",
     ps: "د نورستاني ژبې او فرهنګ مینه والو!",
     nr: " نورستاني الا به چاک پاک به بوسته پړک اودېݩ!",
   },
   contactMsgDetails: {
-    en: "The contact page allows you to get connect with us. If you have a question or a constructive suggestion, or if the word you are looking for does not exist and is included, you can send us your message through this channel by entering your full name and email address, which is mandatory. Also, if you want a new section to be created in the linguistic or professional sections if you are ready to cooperate in that new section or introduce someone who has knowledge and interest in cooperation in that field. Please make sure that your name and surname are correct, especially your email address.",
+    en: "Have a question or a suggestion, or couldn't find a word in the dictionary? Send us a message below with your name and email and we'll get back to you.",
     prs: "صفحۀ تماس امکان پیوند شما را با ما را میسر میسازد. در صورتیکه شما سوال و یا پیشنهاد سازنده ای داشته باشید، میتوانید با درج اسم کامل و آدرس، ایمیل تان را از طریق همین دریچه، به ما بفرستید. از پیشنهادات وعلاقمندی مشخص شما برای همکاری با ما، صمیمانه استقبال می نماییم . لطفاً از درست بودن اسم و تخلص، خاصتاً ایمیل آدرس تان، خود را مطمئن سازید..",
     ps: "د اړیکو پاڼه تاسو ته اجازه درکوي چې له موږ سره اړیکه ونیسئ. که تاسو کومه پوښتنه یا رغنده وړاندیز لرئ، کولی شئ د دې چینل له لارې خپل بشپړ نوم او بریښنالیک آدرس په لیکلو سره موږ ته خپل پیغام راولیږئ. ستاسو له رغنده وړاندیز او مرستی څخه په مینه هرکلی کوو. مهرباني وکړئ ډاډ ترلاسه کړئ چې ستاسو نوم او تخلص ، په ځانګړې توګه ستاسو د بریښنالیک پته سم ده..",
     nr: " سایت به یووي مؤک، یوݩ میلي ویمه به سؤدؤېݩ اش گوشه سرۉړېاس. ویمه به کس کؤدوَن کۍ کس تچـۉݩ سته مېله بۊ ته، اي مؤک که ویمه به نام، ایمیل سؤمن چیتراو یمه ښه ښچېݩ. ویمه به اکۍ توُݩ مېلو ښه یمه ښنگریېمیش. کس ښچله بۊېݩ ته، ویمه نام، تخلص،ایمیل سؤمن نمي پرمښېݩ.",
@@ -428,7 +430,7 @@ export const phrases = {
     nr: "نورستانی کلښه الا به کیبورډ",
   },
   downloadKeyboardText: {
-    en: "You can download the Nuristani Kalasha Ala Keyboard for Microsoft Windows from the following link",
+    en: "Type Kalasha Ala on your computer or phone with the free Nuristani keyboard.",
     prs: "صفحه کلید (کیبورد) نورستانی نورستانی (کلښه الا) برای مایکروسافت ویندوز را می توانید از لینک زیر دانلود کنید ",
     ps: "تاسو کولی شئ د لاندې لینک څخه د مایکروسافټ وینډوز لپاره د نورستاني (کلښه الا) کیبورډ ډاونلوډ کړئ.",
     nr: "",
@@ -524,7 +526,7 @@ export const phrases = {
     nr: "د پراختیا لاندې"
   },
   dictionaryTitle: {
-    en: "Nuristani Dictionar‌ies",
+    en: "Nuristani Dictionaries",
     prs: "قاموس های زبان نورستانی",
     ps: "د نورستاني ژبې قاموسونه",
     nr: "نورستانی الا به قاموس",
@@ -566,13 +568,13 @@ export const phrases = {
     nr: "دنورستاني -پښتو/دري قاموس ته ښه راغلاست",
   },
   dicDescriptionText: {
-    en: "Nuristani Dictionaries is a collection of dictionaries for Dari language. It includes the following dictionaries. Remember to use Dari/Pashto or try our new nuristani keyboard",
+    en: "Look up a Dari word to find its Nuristani (Kalasha Ala) equivalent, or a Nuristani word to see its Pashto and Dari meaning. Type in Arabic script.",
     prs: "برای شروع، لغت مورد نظر خود را در وارد کنید. این دیکشنری شامل هزاران لغت از زبان دری به نورستانی است.",
     ps: "د پیل لپاره، خپل مطلوب کلمه دننه کړئ. دا قاموس له دري څخه تر نورستاني پورې په زرګونو کلمې لري.",
     nr: "د پیل لپاره، خپل مطلوب کلمه دننه کړئ. دا قاموس له دري څخه تر نورستاني پورې په زرګونو کلمې لري."
   },
   exactMatches: {
-    en: " Exact Matches",
+    en: "Exact matches",
     prs: "نتایج دقیق",
     ps: "دقیقې پایلې",
     nr: " اپیله أدوشت اڅَله"
@@ -741,7 +743,7 @@ export const phrases = {
     nr: "کتاب به نوم"
   },
   landscapeTitle: {
-    en: "Beautiful photos of Nuristan",
+    en: "Landscapes of Nuristan",
     prs: "عکس های زیبای نورستان",
     ps: "د نورستان ښکلي انځورونه",
     nr: "د نورستان ښکلي انځورونه",
@@ -908,10 +910,10 @@ Best regards,`
     nr: "",
   },
   livingDictionaryOf: {
-    en: "",
+    en: "A living dictionary of",
     prs: "قاموس زندهٔ",
-    ps: "",
-    nr: "",
+    ps: "ژوندی قاموس د",
+    nr: "ژوندی قاموس د",
   },
   playPronunciation: {
     en: "",
@@ -920,10 +922,10 @@ Best regards,`
     nr: "",
   },
   wordLabel: {
-    en: "",
+    en: "Word",
     prs: "واژه",
-    ps: "",
-    nr: "",
+    ps: "کلمه",
+    nr: "کلمه",
   },
   tryItOut: {
     en: "",
@@ -968,22 +970,22 @@ Best regards,`
     nr: "",
   },
   statDariNuristaniWords: {
-    en: "",
+    en: "Dari–Nuristani words",
     prs: "واژه دری–نورستانی",
-    ps: "",
-    nr: "",
+    ps: "دري–نورستاني کلمې",
+    nr: "دري–نورستاني کلمې",
   },
   statNuristaniPashtoDariWords: {
-    en: "",
+    en: "Nuristani–Pashto/Dari entries",
     prs: "واژه نورستانی–پشتو/دری",
-    ps: "",
-    nr: "",
+    ps: "نورستاني–پښتو/دري کلمې",
+    nr: "نورستاني–پښتو/دري کلمې",
   },
   statArticlesPublished: {
-    en: "",
+    en: "articles published",
     prs: "مقاله منتشرشده",
-    ps: "",
-    nr: "",
+    ps: "خپرې شوې مقالې",
+    nr: "خپرې شوې مقالې",
   },
   browseArchive: {
     en: "",
@@ -992,16 +994,16 @@ Best regards,`
     nr: "",
   },
   fewWordsFromKalashaAla: {
-    en: "",
+    en: "A few words in Kalasha Ala",
     prs: "چند واژه از کلښه الا",
-    ps: "",
-    nr: "",
+    ps: "د کلښه الا څو کلمې",
+    nr: "د کلښه الا څو کلمې",
   },
   wordGridDesc: {
-    en: "",
+    en: "Tap a card to see how the word is pronounced.",
     prs: "روی هر کارت بزنید تا آوانگاری آن را ببینید.",
-    ps: "",
-    nr: "",
+    ps: "پر هره کارت کلیک وکړئ چې د کلمې تلفظ وګورئ.",
+    nr: "پر هره کارت کلیک وکړئ چې د کلمې تلفظ وګورئ.",
   },
   articlesEyebrow: {
     en: "",
@@ -1010,46 +1012,46 @@ Best regards,`
     nr: "",
   },
   recentWritings: {
-    en: "",
+    en: "Latest articles",
     prs: "نوشته‌های تازه",
-    ps: "",
-    nr: "",
+    ps: "وروستۍ مقالې",
+    nr: "وروستۍ مقالې",
   },
   carouselPrev: {
-    en: "",
+    en: "Previous",
     prs: "قبلی",
-    ps: "",
-    nr: "",
+    ps: "مخکنی",
+    nr: "مخکنی",
   },
   carouselNext: {
-    en: "",
+    en: "Next",
     prs: "بعدی",
-    ps: "",
-    nr: "",
+    ps: "راتلونکی",
+    nr: "راتلونکی",
   },
   booksShelfHeading: {
-    en: "",
+    en: "From the library",
     prs: "چند عنوان از قفسهٔ کتاب‌ها",
-    ps: "",
-    nr: "",
+    ps: "له کتابتون څخه",
+    nr: "له کتابتون څخه",
   },
   booksShelfDesc: {
-    en: "",
+    en: "Books on Nuristani history, language and culture, free to read as PDF.",
     prs: "عنوان‌های واقعی از کتابخانهٔ نهاد.",
-    ps: "",
-    nr: "",
+    ps: "د نورستان د تاریخ، ژبې او کلتور په اړه کتابونه، د PDF په بڼه وړیا.",
+    nr: "د نورستان د تاریخ، ژبې او کلتور په اړه کتابونه، د PDF په بڼه وړیا.",
   },
   browseByEra: {
-    en: "",
+    en: "People who shaped Nuristan",
     prs: "مرور بر اساس دوره",
-    ps: "",
-    nr: "",
+    ps: "هغه کسان چې نورستان یې جوړ کړ",
+    nr: "هغه کسان چې نورستان یې جوړ کړ",
   },
   erasSectionDesc: {
-    en: "",
+    en: "Portraits of leaders, scholars and public figures from Nuristan.",
     prs: "دوره‌بندی واقعی آرشیف — با کلیک، هر دوره را برجسته کنید.",
-    ps: "",
-    nr: "",
+    ps: "د نورستان د مشرانو، پوهانو او ټولنیزو شخصیتونو انځورونه.",
+    nr: "د نورستان د مشرانو، پوهانو او ټولنیزو شخصیتونو انځورونه.",
   },
   toolsEyebrow: {
     en: "",
@@ -1058,22 +1060,22 @@ Best regards,`
     nr: "",
   },
   beyondArchive: {
-    en: "",
+    en: "Tools for Nuristani",
     prs: "فراتر از یک آرشیف",
-    ps: "",
-    nr: "",
+    ps: "د نورستاني ژبې وسایل",
+    nr: "د نورستاني ژبې وسایل",
   },
   nuristaniMonthNameSuffix: {
-    en: "",
+    en: "— month name in Nuristani",
     prs: "— نام ماه به نورستانی",
-    ps: "",
-    nr: "",
+    ps: "— د میاشتې نوم په نورستاني",
+    nr: "— د میاشتې نوم په نورستاني",
   },
   closingHeading: {
-    en: "",
+    en: "Help preserve the Nuristani language and culture",
     prs: "در حفظ زبان و فرهنگ نورستان سهیم شوید",
-    ps: "",
-    nr: "",
+    ps: "د نورستاني ژبې او کلتور په ساتنه کې مرسته وکړئ",
+    nr: "د نورستاني ژبې او کلتور په ساتنه کې مرسته وکړئ",
   },
   eraPre1800: {
     en: "Pre-1800",
@@ -1100,10 +1102,10 @@ Best regards,`
     nr: "1960–2000",
   },
   era2000Present: {
-    en: "",
+    en: "2000–present",
     prs: "2000–اکنون",
-    ps: "",
-    nr: "",
+    ps: "۲۰۰۰–اوس",
+    nr: "۲۰۰۰–اوس",
   },
   eraDescPre1800: {
     en: "",
@@ -1136,5 +1138,6 @@ Best regards,`
     nr: "",
   },
 
+  ...extraPhrases,
 };
 

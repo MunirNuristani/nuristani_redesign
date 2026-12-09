@@ -4,7 +4,7 @@ import { Locale, localeUrl, buildLanguageAlternates } from "@/utils/locales";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = (await params) as { locale: Locale };
   return {
-    title: "Contact Us - Nuristani Cultural Foundation",
+    title: "Contact Us",
     description:
       "Get in touch with the Mirza Taza Gul Khan Cultural Foundation. Contact us for questions, feedback, or contributions to preserving Nuristani culture.",
     keywords: ["contact Nuristani", "Nuristani foundation contact", "get in touch", "تماس با ما"],

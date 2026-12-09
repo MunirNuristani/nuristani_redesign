@@ -87,6 +87,11 @@ export default function ArticleDetailClient({ article }: { article: ArticleData 
   const authorName = lang === "en" && article.authorEn ? article.authorEn : article.author;
 
   const bodyDir = article.language === "en" ? "ltr" : "rtl";
+  const LANG_LABEL_KEY: Record<string, keyof typeof phrases> = {
+    en: "english", prs: "farsi", ps: "pashto", nr: "nuristani",
+  };
+  const langLabel = String(phrases[LANG_LABEL_KEY[article.language] || "farsi"][lang]);
+  const bodyLang = article.language === "prs" ? "fa" : article.language || undefined;
   const blocks = isArticleBlocks(article.body) ? article.body : null;
   const [cover, ...rest] = blocks ? [] : article.pictures;
 
@@ -122,15 +127,25 @@ export default function ArticleDetailClient({ article }: { article: ArticleData 
             </Link>
           </div>
           <h1>{title}</h1>
-          <p className="kicker">
-            {phrases.author[lang]}: {authorName || "—"} 
-          </p>
+          <div className="flex flex-wrap items-center gap-3 mt-3 text-[1rem] text-(--muted)">
+            {authorName && (
+              <span>
+                {phrases.author[lang]}: <span className="text-(--ink) font-semibold">{authorName}</span>
+              </span>
+            )}
+            <span className="lang-pill">{langLabel}</span>
+          </div>
+          {lang === "en" && article.language !== "en" && (
+            <p role="note" className="mt-4 text-[0.95rem] text-(--muted) max-w-[60ch]">
+              {phrases.writtenIn.en.replace("{lang}", langLabel)}
+            </p>
+          )}
         </div>
       </section>
 
       <div className="dict-results" style={{ maxWidth: 860 }}>
         {blocks ? (
-          <div className="article-body" dir={bodyDir}>
+          <div className="article-body" dir={bodyDir} lang={bodyLang}>
             {blocks.map((block, i) => {
               switch (block.type) {
                 case "heading":
@@ -170,7 +185,7 @@ export default function ArticleDetailClient({ article }: { article: ArticleData 
               </div>
             )}
 
-            <div className="article-body" dir={bodyDir} dangerouslySetInnerHTML={{ __html: article.body as string }} />
+            <div className="article-body" dir={bodyDir} lang={bodyLang} dangerouslySetInnerHTML={{ __html: article.body as string }} />
 
             {rest.length > 0 && (
               <>

@@ -68,7 +68,9 @@ export default function BooksListClient({ books }: { books: Book[] }) {
         <div className="list-toolbar">
           <div className="list-search">
             <input
-              type="text"
+              type="search"
+              dir="auto"
+              aria-label={phrases.bookSearchPlaceholder[lang]}
               placeholder={phrases.bookSearchPlaceholder[lang]}
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -89,12 +91,15 @@ export default function BooksListClient({ books }: { books: Book[] }) {
           </div>
         ) : (
           <div className="list-grid">
-            {pageItems.map((b) => (
-              <a
+            {pageItems.map((b) => {
+              const Card = b.linkUrl ? "a" : "div";
+              const linkProps = b.linkUrl
+                ? { href: b.linkUrl, target: "_blank", rel: "noopener noreferrer", title: String(phrases.opensPdf[lang]) }
+                : {};
+              return (
+              <Card
+                {...linkProps}
                 className="bg-(--surface) border border-(--line) rounded-(--radius) p-4 no-underline text-inherit flex flex-col h-full shadow-[0_8px_20px_-16px_rgba(20,30,20,0.35)] transition-[transform,box-shadow,border-color] duration-150 ease-in-out hover:-translate-y-[3px] hover:border-(--accent) hover:shadow-[0_16px_30px_-18px_rgba(20,30,20,0.4)]"
-                href={b.linkUrl || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
                 key={b.id}
                 onClick={() =>
                   trackButtonClick({
@@ -105,14 +110,28 @@ export default function BooksListClient({ books }: { books: Book[] }) {
                 }
               >
                 <div className="relative w-full aspect-[3/4] rounded-md overflow-hidden bg-(--surface-2) mb-3">
-                  {b.coverUrl && (
-                    <Image src={b.coverUrl} alt={b.title} fill sizes="260px" unoptimized style={{ objectFit: "cover" }} />
+                  {b.coverUrl ? (
+                    <Image src={b.coverUrl} alt="" fill sizes="(max-width: 640px) 50vw, 260px" unoptimized style={{ objectFit: "cover" }} />
+                  ) : (
+                    <div className="absolute inset-0 grid place-items-center p-4 text-center text-white font-semibold bg-[linear-gradient(160deg,var(--accent),#1f3a2b)]" dir="auto">
+                      {b.title.trim()}
+                    </div>
+                  )}
+                  {b.linkUrl && (
+                    <span className="absolute top-2 end-2 rounded-full bg-black/70 text-white text-[0.75rem] font-semibold px-2 py-[2px]" aria-hidden="true">
+                      PDF
+                    </span>
                   )}
                 </div>
-                <h4 className="text-[0.92rem] font-semibold mb-1 leading-[1.4]">{b.title.trim()}</h4>
-                <span className="text-[0.78rem] text-(--ink-muted) mt-auto pt-[10px] border-t border-dashed border-(--line)">{b.author}</span>
-              </a>
-            ))}
+                <h2 className="text-[1rem] font-semibold mb-1 leading-[1.45] m-0" dir="auto">{b.title.trim()}</h2>
+                <span className="text-[0.9rem] text-(--ink-muted) mt-auto pt-[10px] border-t border-dashed border-(--line)" dir="auto">
+                  {b.author}
+                  {b.translator ? <><br />{b.translator}</> : null}
+                </span>
+                {b.linkUrl && <span className="sr-only"> ({phrases.opensPdf[lang]})</span>}
+              </Card>
+              );
+            })}
           </div>
         )}
 
@@ -120,6 +139,7 @@ export default function BooksListClient({ books }: { books: Book[] }) {
           <div className="flex justify-center items-center gap-[6px] mt-10 flex-wrap">
             <button
               className="min-w-9 h-9 px-2.5 rounded-[7px] border border-(--line) bg-(--surface) text-[1.1rem] mono disabled:opacity-40"
+              type="button"
               disabled={page === 1}
               onClick={() => goToPage(Math.max(1, page - 1))}
             >
@@ -128,6 +148,8 @@ export default function BooksListClient({ books }: { books: Book[] }) {
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
               <button
                 key={p}
+                type="button"
+                aria-current={p === page ? "page" : undefined}
                 className={`min-w-9 h-9 px-2.5 rounded-[7px] border text-[1.1rem] mono disabled:opacity-40 ${
                   p === page ? "bg-(--accent) border-(--accent) text-white" : "border-(--line) bg-(--surface)"
                 }`}
@@ -138,6 +160,7 @@ export default function BooksListClient({ books }: { books: Book[] }) {
             ))}
             <button
               className="min-w-9 h-9 px-2.5 rounded-[7px] border border-(--line) bg-(--surface) text-[1.1rem] mono disabled:opacity-40"
+              type="button"
               disabled={page === totalPages}
               onClick={() => goToPage(Math.min(totalPages, page + 1))}
             >
